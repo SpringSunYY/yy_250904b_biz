@@ -12,13 +12,13 @@ import store from './store'
 import router from './router'
 import directive from './directive' // directive
 import plugins from './plugins' // plugins
-import { download } from '@/utils/request'
+import {download} from '@/utils/request'
 
 import './assets/icons' // icon
 import './permission' // permission control
-import { getDicts } from "@/api/system/dict/data";
-import { getConfigKey } from "@/api/system/config";
-import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree } from "@/utils/ruoyi";
+import {getDicts} from "@/api/system/dict/data";
+import {getConfigKey} from "@/api/system/config";
+import {parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree} from "@/utils/ruoyi";
 // 分页组件
 import Pagination from "@/components/Pagination";
 // 自定义表格工具组件
@@ -37,10 +37,14 @@ import DictTag from '@/components/DictTag'
 import VueMeta from 'vue-meta'
 // 字典数据组件
 import DictData from '@/components/DictData'
-
+import Print from 'vue-print-nb'
 // vform 表单设计器
 import vform from '@/components/vform/VFormDesigner.umd.min.js'
 import '@/components/vform/VFormDesigner.css'
+// vform 富文本组件
+import RichTextWidget from '@/components/vform/RichTextWidget.vue'
+import GlobalApiPlugin from '@/utils/global-api';
+
 
 import modelerStore from '@/components/Process/common/global'
 
@@ -65,10 +69,18 @@ Vue.component('Editor', Editor)
 Vue.component('FileUpload', FileUpload)
 Vue.component('ImageUpload', ImageUpload)
 Vue.component('ImagePreview', ImagePreview)
+Vue.component('rich-text-widget', RichTextWidget)
 
 //同时注册了v-form-designer、v-form-render等组件
 Vue.use(vform)
 
+// 手动注册缺失的组件
+if (vform.SubFormWidget) {
+  Vue.component('sub-form-widget', vform.SubFormWidget)
+}
+
+Vue.use(Print)
+Vue.use(GlobalApiPlugin);
 Vue.use(directive)
 Vue.use(plugins)
 Vue.use(VueMeta)

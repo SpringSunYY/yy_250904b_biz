@@ -85,7 +85,7 @@
                        prop="companyName"/>
       <el-table-column label="公司规模" align="center" v-if="columns[3].visible" prop="companySize">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.company_size" :value="scope.row.companySize"/>
+          <dict-tag :options="dict.type.contractor_company_size" :value="scope.row.companySize"/>
         </template>
       </el-table-column>
       <el-table-column label="统一社会信用代码" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible"
@@ -181,7 +181,7 @@
         <el-form-item label="公司规模" prop="companySize">
           <el-select v-model="form.companySize" placeholder="请选择公司规模">
             <el-option
-              v-for="dict in dict.type.company_size"
+              v-for="dict in dict.type.contractor_company_size"
               :key="dict.value"
               :label="dict.label"
               :value="parseInt(dict.value)"
@@ -241,10 +241,12 @@
 
 <script>
 import {listAudit, getAudit, delAudit, addAudit, updateAudit} from "@/api/contractor/audit";
+import TaskDetail from '@/components/TaskDetail/index.vue'
 
 export default {
+  components: {TaskDetail},
   name: "Audit",
-  dicts: ['process_status', 'company_size', 'project_audit_type'],
+  dicts: ['process_status', 'contractor_company_size', 'project_audit_type'],
   data() {
     return {
       dialogVisible: false,
