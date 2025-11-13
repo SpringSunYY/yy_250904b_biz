@@ -1,49 +1,79 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.training.mapper.BizTrainingRecordsMapper">
-    
+
     <resultMap type="BizTrainingRecords" id="BizTrainingRecordsResult">
-        <result property="id"    column="id"    />
-        <result property="trainingCode"    column="training_code"    />
-        <result property="trainingName"    column="training_name"    />
-        <result property="projectName"    column="project_name"    />
-        <result property="contractorName"    column="contractor_name"    />
-        <result property="trainingType"    column="training_type"    />
-        <result property="trainingDate"    column="training_date"    />
-        <result property="startTime"    column="start_time"    />
-        <result property="endTime"    column="end_time"    />
-        <result property="trainingHours"    column="training_hours"    />
-        <result property="trainingContent"    column="training_content"    />
-        <result property="trainingDepartment"    column="training_department"    />
-        <result property="trainer"    column="trainer"    />
-        <result property="trainingLocation"    column="training_location"    />
-        <result property="plannedAttendees"    column="planned_attendees"    />
-        <result property="actualAttendees"    column="actual_attendees"    />
-        <result property="trainingStatus"    column="training_status"    />
-        <result property="trainingPictures"    column="training_pictures"    />
-        <result property="qualificationCertificate"    column="qualification_certificate"    />
-        <result property="remarks"    column="remarks"    />
-        <result property="createdBy"    column="created_by"    />
-        <result property="createdAt"    column="created_at"    />
-        <result property="updatedBy"    column="updated_by"    />
-        <result property="updatedAt"    column="updated_at"    />
+        <result property="id" column="id"/>
+        <result property="choiceId" column="choice_id"/>
+        <result property="trainingCode" column="training_code"/>
+        <result property="trainingName" column="training_name"/>
+        <result property="projectName" column="project_name"/>
+        <result property="contractorName" column="contractor_name"/>
+        <result property="trainingType" column="training_type"/>
+        <result property="trainingDate" column="training_date"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="trainingHours" column="training_hours"/>
+        <result property="trainingContent" column="training_content"/>
+        <result property="trainingDepartment" column="training_department"/>
+        <result property="trainer" column="trainer"/>
+        <result property="trainingLocation" column="training_location"/>
+        <result property="plannedAttendees" column="planned_attendees"/>
+        <result property="actualAttendees" column="actual_attendees"/>
+        <result property="trainingStatus" column="training_status"/>
+        <result property="trainingPictures" column="training_pictures"/>
+        <result property="qualificationCertificate" column="qualification_certificate"/>
+        <result property="remarks" column="remarks"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedAt" column="updated_at"/>
     </resultMap>
 
     <sql id="selectBizTrainingRecordsVo">
-        select id, training_code, training_name, project_name, contractor_name, training_type, training_date, start_time, end_time, training_hours, training_content, training_department, trainer, training_location, planned_attendees, actual_attendees, training_status, training_pictures, qualification_certificate, remarks, created_by, created_at, updated_by, updated_at from biz_training_records
+        select id,
+               choice_id,
+               training_code,
+               training_name,
+               project_name,
+               contractor_name,
+               training_type,
+               training_date,
+               start_time,
+               end_time,
+               training_hours,
+               training_content,
+               training_department,
+               trainer,
+               training_location,
+               planned_attendees,
+               actual_attendees,
+               training_status,
+               training_pictures,
+               qualification_certificate,
+               remarks,
+               created_by,
+               created_at,
+               updated_by,
+               updated_at
+        from biz_training_records
     </sql>
 
     <select id="selectBizTrainingRecordsList" parameterType="BizTrainingRecords" resultMap="BizTrainingRecordsResult">
         <include refid="selectBizTrainingRecordsVo"/>
-        <where>  
-            <if test="trainingType != null  and trainingType != ''"> and training_type = #{trainingType}</if>
-            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
-            <if test="contractorName != null  and contractorName != ''"> and contractor_name like concat('%', #{contractorName}, '%')</if>
+        <where>
+            <if test="trainingType != null  and trainingType != ''">and training_type = #{trainingType}</if>
+            <if test="projectName != null  and projectName != ''">and project_name like concat('%', #{projectName},
+                '%')
+            </if>
+            <if test="contractorName != null  and contractorName != ''">and contractor_name like concat('%',
+                #{contractorName}, '%')
+            </if>
         </where>
     </select>
-    
+
     <select id="selectBizTrainingRecordsById" parameterType="Long" resultMap="BizTrainingRecordsResult">
         <include refid="selectBizTrainingRecordsVo"/>
         where id = #{id}
@@ -52,10 +82,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertBizTrainingRecords" parameterType="BizTrainingRecords" useGeneratedKeys="true" keyProperty="id">
         insert into biz_training_records
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="choiceId != null">choice_id,</if>
             <if test="trainingCode != null and trainingCode != ''">training_code,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="contractorName != null">contractor_name,</if>
             <if test="trainingName != null and trainingName != ''">training_name,</if>
-            <if test="projectName != null and projectName != ''">project_name,</if>
-            <if test="contractorName != null and contractorName != ''">contractor_name,</if>
             <if test="trainingType != null">training_type,</if>
             <if test="trainingDate != null">training_date,</if>
             <if test="startTime != null">start_time,</if>
@@ -75,12 +106,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">created_at,</if>
             <if test="updatedBy != null">updated_by,</if>
             <if test="updatedAt != null">updated_at,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="choiceId != null">#{choiceId},</if>
             <if test="trainingCode != null and trainingCode != ''">#{trainingCode},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="contractorName != null">#{contractorName},</if>
             <if test="trainingName != null and trainingName != ''">#{trainingName},</if>
-            <if test="projectName != null and projectName != ''">#{projectName},</if>
-            <if test="contractorName != null and contractorName != ''">#{contractorName},</if>
             <if test="trainingType != null">#{trainingType},</if>
             <if test="trainingDate != null">#{trainingDate},</if>
             <if test="startTime != null">#{startTime},</if>
@@ -100,16 +132,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">#{createdAt},</if>
             <if test="updatedBy != null">#{updatedBy},</if>
             <if test="updatedAt != null">#{updatedAt},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBizTrainingRecords" parameterType="BizTrainingRecords">
         update biz_training_records
         <trim prefix="SET" suffixOverrides=",">
+            <if test="choiceId != null">choice_id = #{choiceId},</if>
             <if test="trainingCode != null and trainingCode != ''">training_code = #{trainingCode},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="contractorName != null">contractor_name = #{contractorName},</if>
             <if test="trainingName != null and trainingName != ''">training_name = #{trainingName},</if>
-            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
-            <if test="contractorName != null and contractorName != ''">contractor_name = #{contractorName},</if>
             <if test="trainingType != null">training_type = #{trainingType},</if>
             <if test="trainingDate != null">training_date = #{trainingDate},</if>
             <if test="startTime != null">start_time = #{startTime},</if>
@@ -134,11 +167,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteBizTrainingRecordsById" parameterType="Long">
-        delete from biz_training_records where id = #{id}
+        delete
+        from biz_training_records
+        where id = #{id}
     </delete>
 
     <delete id="deleteBizTrainingRecordsByIds" parameterType="String">
-        delete from biz_training_records where id in 
+        delete from biz_training_records where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
