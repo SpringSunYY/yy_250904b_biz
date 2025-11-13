@@ -164,13 +164,13 @@
     <!-- 添加或修改人员参训记录对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="培训名称" prop="trainingName">
+        <el-form-item label="培训名称" prop="trainingId">
           <el-select v-model="form.trainingName" placeholder="请选择培训名称" clearable @change="handleTrainingChange">
             <el-option
               v-for="training in trainingRecordsList"
               :key="training.id"
               :label="training.trainingName"
-              :value="training.trainingName">
+              :value="training.trainingId">
             </el-option>
           </el-select>
         </el-form-item>
