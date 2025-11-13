@@ -9,16 +9,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="流程状态" prop="processStatus">
-        <el-select v-model="queryParams.processStatus" placeholder="请选择流程状态" clearable>
-          <el-option
-            v-for="dict in dict.type.process_status"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
+<!--      <el-form-item label="流程状态" prop="processStatus">-->
+<!--        <el-select v-model="queryParams.processStatus" placeholder="请选择流程状态" clearable>-->
+<!--          <el-option-->
+<!--            v-for="dict in dict.type.process_status"-->
+<!--            :key="dict.value"-->
+<!--            :label="dict.label"-->
+<!--            :value="dict.value"-->
+<!--          />-->
+<!--        </el-select>-->
+<!--      </el-form-item>-->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -34,7 +34,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['contractor:audit:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -45,7 +46,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['contractor:audit:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -56,7 +58,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['contractor:audit:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -66,52 +69,72 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['contractor:audit:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
+
     <el-table v-loading="loading" :data="auditList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="auditId" v-if="columns[0].visible" />
-      <el-table-column label="审核编号" align="center" prop="auditNumber" v-if="columns[1].visible" />
-      <el-table-column label="承包商名称" align="center" prop="companyName" v-if="columns[2].visible" />
-      <el-table-column label="公司规模" align="center" prop="companySize" v-if="columns[3].visible">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="主键id" align="center" v-if="columns[0].visible" prop="auditId"/>
+      <el-table-column label="审核编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
+                       prop="auditNumber"/>
+      <el-table-column label="承包商名称" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
+                       prop="companyName"/>
+      <el-table-column label="公司规模" align="center" v-if="columns[3].visible" prop="companySize">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.company_size" :value="scope.row.companySize"/>
         </template>
       </el-table-column>
-      <el-table-column label="统一社会信用代码" align="center" prop="companyShortName" v-if="columns[4].visible" />
-      <el-table-column label="注册资本(万元)" align="center" prop="registeredCapital" v-if="columns[5].visible" />
-      <el-table-column label="法定代表人" align="center" prop="legalRepresentative" v-if="columns[6].visible" />
-      <el-table-column label="经营范围" align="center" prop="businessScope" v-if="columns[7].visible" />
-      <el-table-column label="经营地址" align="center" prop="businessAddress" v-if="columns[8].visible" />
-      <el-table-column label="成立日期" align="center" prop="establishmentDate" width="180" v-if="columns[9].visible">
+      <el-table-column label="统一社会信用代码" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible"
+                       prop="companyShortName"/>
+      <el-table-column label="注册资本(万元)" :show-overflow-tooltip="true" align="center" v-if="columns[5].visible"
+                       prop="registeredCapital"/>
+      <el-table-column label="法定代表人" :show-overflow-tooltip="true" align="center" v-if="columns[6].visible"
+                       prop="legalRepresentative"/>
+      <el-table-column label="经营范围" :show-overflow-tooltip="true" align="center" v-if="columns[7].visible"
+                       prop="businessScope"/>
+      <el-table-column label="经营地址" :show-overflow-tooltip="true" align="center" v-if="columns[8].visible"
+                       prop="businessAddress"/>
+      <el-table-column label="成立日期" align="center" v-if="columns[9].visible" prop="establishmentDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.establishmentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="邮箱" align="center" prop="email" v-if="columns[10].visible" />
-      <el-table-column label="申请日期" align="center" prop="applyDate" width="180" v-if="columns[11].visible">
+      <el-table-column label="邮箱" :show-overflow-tooltip="true" align="center" v-if="columns[10].visible"
+                       prop="email"/>
+      <el-table-column label="审查类型" align="center" v-if="columns[11].visible" prop="auditType">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.project_audit_type" :value="scope.row.auditType"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="申请日期" align="center" v-if="columns[12].visible" prop="applyDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.applyDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="流程状态" align="center" prop="processStatus" v-if="columns[12].visible">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.process_status" :value="scope.row.processStatus"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="当前节点" align="center" prop="currentNode" v-if="columns[13].visible" />
-      <el-table-column label="当前处理人" align="center" prop="currentHandler" v-if="columns[14].visible" />
-      <el-table-column label="审核结果" align="center" prop="auditResult" v-if="columns[15].visible" />
-      <el-table-column label="备注" align="center" prop="remark" v-if="columns[16].visible" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180" v-if="columns[17].visible">
+      <el-table-column label="审核结果" :show-overflow-tooltip="true" align="center" v-if="columns[13].visible"
+                       prop="auditResult"/>
+      <el-table-column label="备注" :show-overflow-tooltip="true" align="center" v-if="columns[14].visible"
+                       prop="remark"/>
+      <el-table-column label="创建时间" align="center" v-if="columns[15].visible" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="columns[18].visible">
+      <el-table-column label="申请人ID" :show-overflow-tooltip="true" align="center" v-if="columns[16].visible"
+                       prop="applyUserId"/>
+      <el-table-column label="申请人" :show-overflow-tooltip="true" align="center" v-if="columns[17].visible"
+                       prop="applyUserName"/>
+      <el-table-column label="任务ID" :show-overflow-tooltip="true" align="center" v-if="columns[18].visible"
+                       prop="taskId"/>
+      <el-table-column label="流程实例ID" :show-overflow-tooltip="true" align="center" v-if="columns[19].visible"
+                       prop="processInstanceId"/>
+      <el-table-column label="流程自定义ID" :show-overflow-tooltip="true" align="center" v-if="columns[20].visible"
+                       prop="deployId"/>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -119,14 +142,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['contractor:audit:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['contractor:audit:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -143,7 +168,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="承包商名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入承包商名称" />
+          <el-input v-model="form.companyName" placeholder="请输入承包商名称"/>
         </el-form-item>
         <el-form-item label="公司规模" prop="companySize">
           <el-select v-model="form.companySize" placeholder="请选择公司规模">
@@ -156,41 +181,41 @@
           </el-select>
         </el-form-item>
         <el-form-item label="统一社会信用代码" prop="companyShortName">
-          <el-input v-model="form.companyShortName" placeholder="请输入统一社会信用代码" />
+          <el-input v-model="form.companyShortName" placeholder="请输入统一社会信用代码"/>
         </el-form-item>
         <el-form-item label="注册资本(万元)" prop="registeredCapital">
-          <el-input v-model="form.registeredCapital" placeholder="请输入注册资本(万元)" />
+          <el-input v-model="form.registeredCapital" placeholder="请输入注册资本(万元)"/>
         </el-form-item>
         <el-form-item label="法定代表人" prop="legalRepresentative">
-          <el-input v-model="form.legalRepresentative" placeholder="请输入法定代表人" />
+          <el-input v-model="form.legalRepresentative" placeholder="请输入法定代表人"/>
         </el-form-item>
         <el-form-item label="经营范围" prop="businessScope">
-          <el-input v-model="form.businessScope" placeholder="请输入经营范围" />
+          <el-input v-model="form.businessScope" placeholder="请输入经营范围"/>
         </el-form-item>
         <el-form-item label="经营地址" prop="businessAddress">
-          <el-input v-model="form.businessAddress" placeholder="请输入经营地址" />
+          <el-input v-model="form.businessAddress" placeholder="请输入经营地址"/>
         </el-form-item>
         <el-form-item label="成立日期" prop="establishmentDate">
           <el-date-picker clearable
-            v-model="form.establishmentDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择成立日期">
+                          v-model="form.establishmentDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择成立日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="请输入邮箱" />
+          <el-input v-model="form.email" placeholder="请输入邮箱"/>
         </el-form-item>
         <el-form-item label="申请日期" prop="applyDate">
           <el-date-picker clearable
-            v-model="form.applyDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择申请日期">
+                          v-model="form.applyDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择申请日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -202,7 +227,7 @@
 </template>
 
 <script>
-import { listAudit, getAudit, delAudit, addAudit, updateAudit } from "@/api/contractor/audit";
+import {listAudit, getAudit, delAudit, addAudit, updateAudit} from "@/api/contractor/audit";
 
 export default {
   name: "Audit",
@@ -227,27 +252,29 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 列信息
+      //表格展示列
       columns: [
-        { key: 0, value: 'auditId', label: '序号', visible: true },
-        { key: 1, value: 'auditNumber', label: '审核编号', visible: true },
-        { key: 2, value: 'companyName', label: '承包商名称', visible: true },
-        { key: 3, value: 'companySize', label: '公司规模', visible: true },
-        { key: 4, value: 'companyShortName', label: '统一社会信用代码', visible: true },
-        { key: 5, value: 'registeredCapital', label: '注册资本(万元)', visible: true },
-        { key: 6, value: 'legalRepresentative', label: '法定代表人', visible: true },
-        { key: 7, value: 'businessScope', label: '经营范围', visible: true },
-        { key: 8, value: 'businessAddress', label: '经营地址', visible: true },
-        { key: 9, value: 'establishmentDate', label: '成立日期', visible: true },
-        { key: 10, value: 'email', label: '邮箱', visible: true },
-        { key: 11, value: 'applyDate', label: '申请日期', visible: true },
-        { key: 12, value: 'processStatus', label: '流程状态', visible: true },
-        { key: 13, value: 'currentNode', label: '当前节点', visible: true },
-        { key: 14, value: 'currentHandler', label: '当前处理人', visible: true },
-        { key: 15, value: 'auditResult', label: '审核结果', visible: true },
-        { key: 16, value: 'remark', label: '备注', visible: true },
-        { key: 17, value: 'createTime', label: '创建时间', visible: true },
-        { key: 18, value: 'operation', label: '操作', visible: true }
+        {key: 0, label: '主键id', visible: true},
+        {key: 1, label: '审核编号', visible: true},
+        {key: 2, label: '承包商名称', visible: true},
+        {key: 3, label: '公司规模', visible: true},
+        {key: 4, label: '统一社会信用代码', visible: true},
+        {key: 5, label: '注册资本(万元)', visible: true},
+        {key: 6, label: '法定代表人', visible: true},
+        {key: 7, label: '经营范围', visible: true},
+        {key: 8, label: '经营地址', visible: true},
+        {key: 9, label: '成立日期', visible: true},
+        {key: 10, label: '邮箱', visible: true},
+        {key: 11, label: '审查类型', visible: true},
+        {key: 12, label: '申请日期', visible: true},
+        {key: 13, label: '审核结果', visible: true},
+        {key: 14, label: '备注', visible: true},
+        {key: 15, label: '创建时间', visible: true},
+        {key: 16, label: '申请人ID', visible: false},
+        {key: 17, label: '申请人', visible: false},
+        {key: 18, label: '任务ID', visible: false},
+        {key: 19, label: '流程实例ID', visible: false},
+        {key: 20, label: '流程自定义ID', visible: false},
       ],
       // 查询参数
       queryParams: {
@@ -259,8 +286,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -322,7 +348,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.auditId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -364,12 +390,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const auditIds = row.auditId || this.ids;
-      this.$modal.confirm('是否确认删除承包商资格审查编号为"' + auditIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除承包商资格审查编号为"' + auditIds + '"的数据项？').then(function () {
         return delAudit(auditIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

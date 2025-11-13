@@ -75,7 +75,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['${permissionPrefix}:add']"
+          v-hasPermi="['${moduleName}:${businessName}:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -86,7 +86,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['${permissionPrefix}:edit']"
+          v-hasPermi="['${moduleName}:${businessName}:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -97,7 +97,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['${permissionPrefix}:remove']"
+          v-hasPermi="['${moduleName}:${businessName}:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -107,14 +107,15 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['${permissionPrefix}:export']"
+          v-hasPermi="['${moduleName}:${businessName}:export']"
         >导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="${businessName}List" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+#set($index = 0)
 #foreach($column in $columns)
 #set($javaField=$column.javaField)
 #set($parentheseIndex=$column.columnComment.indexOf("（"))
@@ -124,21 +125,50 @@
 #set($comment=$column.columnComment)
 #end
 #if($column.pk)
-      <el-table-column label="${comment}" align="center" prop="${javaField}" />
+      <el-table-column label="${comment}" align="center" v-if="columns[${index}].visible" prop="${javaField}" />
+    #set($index = $index + 1)  ## 增加 index 的值
 #elseif($column.list && $column.htmlType == "datetime")
-      <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
+      <el-table-column label="${comment}" align="center" v-if="columns[${index}].visible" prop="${javaField}" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.${javaField}, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+    #set($index = $index + 1)  ## 增加 index 的值
 #elseif($column.list && $column.htmlType == "imageUpload")
-      <el-table-column label="${comment}" align="center" prop="${javaField}" width="100">
+      <el-table-column label="${comment}" align="center" v-if="columns[${index}].visible" prop="${javaField}" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.${javaField}" :width="50" :height="50"/>
         </template>
       </el-table-column>
+    #set($index = $index + 1)  ## 增加 index 的值
+#elseif($column.list && $column.htmlType == "fileUpload")
+      <el-table-column label="${comment}" align="center" v-if="columns[${index}].visible" prop="${javaField}" width="100">
+        <template slot-scope="scope">
+          <div v-if="scope.row.${javaField}">
+            <el-tooltip placement="top">
+              <div slot="content">
+                  <div v-for="(file,index) in scope.row.${javaField}.split(',')"
+                       :key="index"
+                       style="text-align: left;padding: 5px;">
+                    <el-link
+                       :download="getFileName(file)"
+                       :href="baseUrl+file"
+                       :underline="false"
+                       target="_blank"
+                       style="color: white;font-size: 12px"
+                    >
+                    <span style="cursor: pointer;"> {{ getFileName(file) }} </span>
+                  </el-link>
+                  </div>
+              </div>
+              <span style="cursor: pointer; color: #409EFF;">查看文件</span>
+            </el-tooltip>
+          </div>
+        </template>
+      </el-table-column>
+    #set($index = $index + 1)  ## 增加 index 的值
 #elseif($column.list && "" != $column.dictType)
-      <el-table-column label="${comment}" align="center" prop="${javaField}">
+      <el-table-column label="${comment}" align="center" v-if="columns[${index}].visible" prop="${javaField}">
         <template slot-scope="scope">
 #if($column.htmlType == "checkbox")
           <dict-tag :options="dict.type.${column.dictType}" :value="scope.row.${javaField} ? scope.row.${javaField}.split(',') : []"/>
@@ -147,30 +177,32 @@
 #end
         </template>
       </el-table-column>
+    #set($index = $index + 1)  ## 增加 index 的值
 #elseif($column.list && "" != $javaField)
-      <el-table-column label="${comment}" align="center" prop="${javaField}" />
+      <el-table-column label="${comment}" :show-overflow-tooltip="true" align="center" v-if="columns[${index}].visible" prop="${javaField}" />
+    #set($index = $index + 1)  ## 增加 index 的值
 #end
 #end
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['${permissionPrefix}:edit']"
+            v-hasPermi="['${moduleName}:${businessName}:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['${permissionPrefix}:remove']"
+            v-hasPermi="['${moduleName}:${businessName}:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -353,15 +385,37 @@
 </template>
 
 <script>
-import { list${BusinessName}, get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName} } from "@/api/${moduleName}/${businessName}";
+  import {get${BusinessName}, list${BusinessName}} from "@/api/";
 
-export default {
+  export default {
   name: "${BusinessName}",
 #if(${dicts} != '')
   dicts: [${dicts}],
 #end
   data() {
     return {
+#foreach ($column in $columns)
+#if($column.list && $column.htmlType == "fileUpload")
+      baseUrl: process.env.VUE_APP_BASE_API,
+#break
+#end
+#end
+      //表格展示列
+#set($index = 0)
+      columns: [
+#foreach ($column in $columns)
+#set($parentheseIndex=$column.columnComment.indexOf("（"))
+#if($parentheseIndex != -1)
+#set($comment=$column.columnComment.substring(0, $parentheseIndex))
+#else
+#set($comment=$column.columnComment)
+#end
+#if($column.pk || $column.list)
+        { key: ${index}, label: '${comment}', visible: true },
+#set($index = $index + 1)  ## 增加 index 的值
+#end
+#end
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -453,6 +507,19 @@ export default {
         this.loading = false;
       });
     },
+#foreach ($column in $columns)
+#if($column.list && $column.htmlType == "fileUpload")
+      //获取文件名 此功能只可以下载只有一个文件的
+      getFileName(filePath) {
+        if (filePath == null) {
+          return
+        }
+        // 提取文件名或根据需求生成文件名
+        return filePath.substring(filePath.lastIndexOf('/') + 1)
+      },
+#break
+#end
+#end
     // 取消按钮
     cancel() {
       this.open = false;
