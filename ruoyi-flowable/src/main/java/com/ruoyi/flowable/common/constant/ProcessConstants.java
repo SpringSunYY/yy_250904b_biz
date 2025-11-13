@@ -76,5 +76,20 @@ public class ProcessConstants {
      */
     public static final String FLOWABLE_SKIP_EXPRESSION_ENABLED = "_FLOWABLE_SKIP_EXPRESSION_ENABLED";
 
+    // 添加审批结果相关的常量
+    /**
+     * 审批结果变量名
+     */
+    public static final String APPROVAL_RESULT = "approval_result";
 
+    /**
+     * 审批结果-同意
+     */
+    public static final String APPROVAL_RESULT_AGREE = "1";
+
+
+    /**
+     * 结束
+     */
+    public static final String END = "end";
 }

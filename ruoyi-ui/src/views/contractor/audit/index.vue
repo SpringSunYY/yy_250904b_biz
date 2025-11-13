@@ -9,16 +9,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-<!--      <el-form-item label="流程状态" prop="processStatus">-->
-<!--        <el-select v-model="queryParams.processStatus" placeholder="请选择流程状态" clearable>-->
-<!--          <el-option-->
-<!--            v-for="dict in dict.type.process_status"-->
-<!--            :key="dict.value"-->
-<!--            :label="dict.label"-->
-<!--            :value="dict.value"-->
-<!--          />-->
-<!--        </el-select>-->
-<!--      </el-form-item>-->
+      <!--      <el-form-item label="流程状态" prop="processStatus">-->
+      <!--        <el-select v-model="queryParams.processStatus" placeholder="请选择流程状态" clearable>-->
+      <!--          <el-option-->
+      <!--            v-for="dict in dict.type.process_status"-->
+      <!--            :key="dict.value"-->
+      <!--            :label="dict.label"-->
+      <!--            :value="dict.value"-->
+      <!--          />-->
+      <!--        </el-select>-->
+      <!--      </el-form-item>-->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -147,6 +147,14 @@
           <el-button
             size="mini"
             type="text"
+            icon="el-icon-view"
+            @click="handleProcess(scope.row)"
+            v-hasPermi="['contractor:audit:list']"
+          >查看流程
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['contractor:audit:remove']"
@@ -223,6 +231,11 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <TaskDetail :visible.sync="dialogVisible"
+                :task-id="taskId"
+                :proc-ins-id="procInsId"
+                :deploy-id="deployId"
+    />
   </div>
 </template>
 
@@ -234,6 +247,10 @@ export default {
   dicts: ['process_status', 'company_size', 'project_audit_type'],
   data() {
     return {
+      dialogVisible: false,
+      deployId: '',
+      procInsId: '',
+      taskId: '',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -293,6 +310,17 @@ export default {
     this.getList();
   },
   methods: {
+    /** 查看流程**/
+    handleProcess(row) {
+      if (!row.processInstanceId || !row.deployId || !row.taskId) {
+        this.$message.warning('没有流程！')
+        return
+      }
+      this.deployId = row.deployId
+      this.procInsId = row.processInstanceId
+      this.taskId = row.taskId
+      this.dialogVisible = true
+    },
     /** 查询承包商资格审查列表 */
     getList() {
       this.loading = true;
