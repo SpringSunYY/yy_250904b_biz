@@ -20,7 +20,7 @@ import com.ruoyi.prepare.domain.BizSafetyCondition;
 import com.ruoyi.prepare.service.IBizSafetyConditionService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.utils.DateUtils;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 安全条件检查Controller
- * 
+ *
  * @author Laogao
  * @date 2025-10-24
  */
@@ -39,10 +39,10 @@ public class BizSafetyConditionController extends BaseController
 {
     @Autowired
     private IBizSafetyConditionService bizSafetyConditionService;
-    
+
     // 用于存储每年的计数器，key为年份，value为该年份的计数器
     private static final Map<String, AtomicInteger> YEAR_COUNTER_MAP = new ConcurrentHashMap<>();
-    
+
     // 获取当前年份
     private String getCurrentYear() {
         return new SimpleDateFormat("yyyy").format(new Date());
@@ -96,13 +96,13 @@ public class BizSafetyConditionController extends BaseController
             String year = getCurrentYear();
             AtomicInteger counter = YEAR_COUNTER_MAP.computeIfAbsent(year, k -> new AtomicInteger(0));
             int count = counter.incrementAndGet();
-            
+
             // 如果超过999，则重置为1
             if (count > 999) {
                 counter.compareAndSet(count, 1);
                 count = counter.get();
             }
-            
+
             String checkCode = "JC" + year + String.format("%03d", count);
             bizSafetyCondition.setCheckCode(checkCode);
         }

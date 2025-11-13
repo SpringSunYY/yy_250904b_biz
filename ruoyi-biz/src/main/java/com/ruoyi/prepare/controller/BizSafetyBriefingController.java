@@ -20,7 +20,7 @@ import com.ruoyi.prepare.domain.BizSafetyBriefing;
 import com.ruoyi.prepare.service.IBizSafetyBriefingService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.utils.DateUtils;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 安全技术交底Controller
- * 
+ *
  * @author Laogao
  * @date 2025-10-24
  */
@@ -39,10 +39,10 @@ public class BizSafetyBriefingController extends BaseController
 {
     @Autowired
     private IBizSafetyBriefingService bizSafetyBriefingService;
-    
+
     // 用于存储每年的计数器，key为年份，value为该年份的计数器
     private static final Map<String, AtomicInteger> YEAR_COUNTER_MAP = new ConcurrentHashMap<>();
-    
+
     // 获取当前年份
     private String getCurrentYear() {
         return new SimpleDateFormat("yyyy").format(new Date());
@@ -96,13 +96,13 @@ public class BizSafetyBriefingController extends BaseController
             String year = getCurrentYear();
             AtomicInteger counter = YEAR_COUNTER_MAP.computeIfAbsent(year, k -> new AtomicInteger(0));
             int count = counter.incrementAndGet();
-            
+
             // 如果超过999，则重置为1
             if (count > 999) {
                 counter.compareAndSet(count, 1);
                 count = counter.get();
             }
-            
+
             String briefingCode = "JD" + year + String.format("%03d", count);
             bizSafetyBriefing.setBriefingCode(briefingCode);
         }
