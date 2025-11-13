@@ -1,25 +1,265 @@
 <template>
-  <div>
-    <RadarColorCharts/>
-    <div class="chart">
-      <PieLayerRateCharts/>
+  <div class="index">
+    <div v-if="hasPerm"><h1 style="text-align: center">数据统计</h1>
+      <div class="query">
+        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+          <el-form-item label="统计类型" prop="dateType">
+            <el-select v-model="dateType" placeholder="请选择统计类型" @change="handleDateTypeChange" clearable>
+              <el-option
+                v-for="item in dateTypeOptions"
+                :key="item.value"
+                :value="item.value"
+                :label="item.label"
+
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="时间">
+            <el-date-picker
+              v-model="dateRange"
+              style="width: 240px"
+              value-format="yyyy-MM-dd"
+              :type="dateRangeType"
+              range-separator="-"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              :picker-options="pickerOptions"
+            ></el-date-picker>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="chart">
+        <el-row :gutter="20" class="chart-margin">
+          <el-col :span="12">
+            <div class="chart chart-wrapper">
+              <PieLayerRateCharts/>
+            </div>
+          </el-col>
+          <el-col :span="12">
+            <div class="chart chart-wrapper">
+              <PieRoseCharts/>
+            </div>
+          </el-col>
+          <el-col :span="12">
+            <div class="chart chart-wrapper">
+              <PieTotalCharts/>
+            </div>
+          </el-col>
+          <el-col :span="12">
+            <div class="chart chart-wrapper">
+              <PieTotalRateCharts/>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
+    </div>
+    <div v-else>
+      <div style="text-align: center">
+        <h1 style="text-align: center">数据统计</h1>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
-
-import RadarColorCharts from "@/components/Echarts/RadarColorCharts.vue";
+import PieRoseCharts from '@/components/Echarts/PieRoseCharts.vue'
+import PieChart from '@/views/dashboard/PieChart.vue'
+import {checkPermi} from '@/utils/permission'
+import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
+import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
+
+const now = new Date()
+const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
+
+// 格式化函数（输出 yyyy-MM）
+function formatDateToDay(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 export default {
-  components: {PieLayerRateCharts, RadarColorCharts}
+  name: 'index',
+  components: {
+    PieTotalCharts,
+    PieLayerRateCharts,
+    PieTotalRateCharts,
+    PieChart,
+    PieRoseCharts,
+  },
+  dicts: ['equip_source', 'equip_levels', 'equip_dept', 'equip_user', 'equip_status', 'equip_order', 'equip_type', 'equip_location', 'sys_yes_no'],
+  data() {
+    return {
+
+      //是否有权限
+      hasPerm: false,
+      //默认时间为最近六个月,并格式化为yyyy-MM
+      dateRange: [
+        formatDateToDay(start),
+        formatDateToDay(now)
+      ],
+      dateType: 'month',
+      dateRangeType: 'monthrange',
+      dateTypeOptions: [
+        {
+          label: '日',
+          value: 'day'
+        },
+        {
+          label: '月',
+          value: 'month'
+        },
+        {
+          label: '季度',
+          value: 'quarter'
+        },
+        {
+          label: '年',
+          value: 'year'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        equName: null,
+        equCode: null,
+        type: null,
+        equipLevels: null,
+        installLocation: null,
+        status: null
+      },
+      pickerOptions: {
+        shortcuts: [{
+          text: '本月',
+          onClick(picker) {
+            picker.$emit('pick', [new Date(), new Date()])
+          }
+        }, {
+          text: '今年至今',
+          onClick(picker) {
+            const end = new Date()
+            const start = new Date(new Date().getFullYear(), 0)
+            picker.$emit('pick', [start, end])
+          }
+        }, {
+          text: '最近三个月',
+          onClick(picker) {
+            const end = new Date()
+            const start = new Date()
+            start.setMonth(start.getMonth() - 3)
+            picker.$emit('pick', [start, end])
+          }
+        },
+          {
+            text: '最近六个月',
+            onClick(picker) {
+              const end = new Date()
+              const start = new Date()
+              start.setMonth(start.getMonth() - 6)
+              picker.$emit('pick', [start, end])
+            }
+          },
+          {
+            text: '最近一年',
+            onClick(picker) {
+              const end = new Date()
+              const start = new Date()
+              start.setFullYear(start.getFullYear() - 1)
+              picker.$emit('pick', [start, end])
+            }
+          },
+          {
+            text: '最近五年',
+            onClick(picker) {
+              const end = new Date()
+              const start = new Date()
+              start.setFullYear(start.getFullYear() - 5)
+              picker.$emit('pick', [start, end])
+            }
+          }
+        ]
+      }
+    }
+  },
+  created() {
+    this.hasPerm = checkPermi(['statistics'])
+    if (this.hasPerm) {
+
+    }
+  },
+  methods: {
+    checkPermi,
+    /**初始化时间*/
+    initQueryParams() {
+      if (this.dateRange && this.dateRange.length > 0) {
+        this.queryParams.startDate = this.dateRange[0]
+        this.queryParams.endDate = this.dateRange[1]
+      }
+      this.queryParams.dateType = this.dateType
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.dateRange = [formatDateToDay(start), formatDateToDay(now)]
+      this.resetForm('queryForm')
+      this.handleQuery()
+    },
+    handleDateTypeChange() {
+      if (this.dateType === 'day') {
+        this.dateRangeType = 'daterange'
+      } else {
+        this.dateRangeType = 'monthrange'
+      }
+    }
+  }
 }
 </script>
 
-
 <style scoped lang="scss">
+.index {
+  background-image: url("~@/assets/images/contractor-bg.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  min-height: 92vh;
+  margin-top: -10px; // 抵消默认间距
+  padding-top: 10px; // 添加适当内边距
+
+  h1 {
+    padding-top: 1vh;
+    color: white;
+  }
+
+  .query {
+    margin: 0 auto;
+    padding: 10px 16px 0;
+    height: 8vh;
+  }
+}
+
 .chart {
-  height: 35vh;
+  margin: 5px 16px;
+
+  .chart-margin {
+    margin-top: 2vh;
+  }
+
+  .chart-wrapper {
+    height: 33.5vh;
+  }
+}
+
+
+@media (max-width: 1024px) {
+  .chart-wrapper {
+    padding: 8px;
+  }
 }
 </style>

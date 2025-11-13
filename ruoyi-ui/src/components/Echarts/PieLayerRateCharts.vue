@@ -44,19 +44,6 @@ export default {
         {"name": "场馆运行", "value": 5},
         {"name": "场馆安全", "value": 5},
         {"name": "医疗服务安全", "value": 6},
-        {"name": "技术故障1", "value": 3},
-        {"name": "场馆运行1", "value": 5},
-        {"name": "场馆安全1", "value": 5},
-        {"name": "医疗服务安全1", "value": 6},
-        {"name": "技术故障2", "value": 3},
-        {"name": "场馆运行321", "value": 5},
-        {"name": "场馆安全321", "value": 5},
-        {"name": "医疗服务安全321", "value": 6},
-        {"name": "技术故障112", "value": 3},
-        {"name": "场馆运行12", "value": 5},
-        {"name": "场馆安全13", "value": 5},
-        {"name": "医疗服务安1全1", "value": 6},
-        {"name": "技术故障2", "value": 3}
       ]
     },
     // 标题
@@ -197,7 +184,6 @@ export default {
 
 
       const option = {
-        backgroundColor: '#243c54',
         // 【设置 ECharts 默认颜色列表，确保图例的默认颜色和鼠标悬停效果】
         color: baseColors,
         tooltip: {
