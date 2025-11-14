@@ -1,66 +1,83 @@
 <template>
   <div class="index">
-    <div v-if="hasPerm"><h1 style="text-align: center">数据统计</h1>
-      <div class="query">
-        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="统计类型" prop="dateType">
-            <el-select v-model="dateType" placeholder="请选择统计类型" @change="handleDateTypeChange" clearable>
-              <el-option
-                v-for="item in dateTypeOptions"
-                :key="item.value"
-                :value="item.value"
-                :label="item.label"
+    <h1 style="text-align: center">
+      数据统计
+    </h1>
+    <div class="query">
+      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+        <el-form-item label="选择项目" prop="choiceId">
+          <el-select v-model="queryParams.choiceId" placeholder="请选择"
+                     filterable
+                     remote
+                     reserve-keyword
+                     :remote-method="remoteChoiceList"
+                     :loading="choiceLoading"
+                     clearable>
+            <el-option
+              v-for="item in choiceList"
+              :key="item.choiceId"
+              :value="item.choiceId"
+              :label="item.selectedContractor"
+            >
+              <span style="float: left">{{ item.selectedContractor }}</span>
+              <span style="float: right; color: #8492a6; font-size: 13px;margin-left: 5px">{{
+                  item.projectName
+                }}</span>
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="统计类型" prop="dateType">
+          <el-select v-model="dateType" placeholder="请选择统计类型" @change="handleDateTypeChange" clearable>
+            <el-option
+              v-for="item in dateTypeOptions"
+              :key="item.value"
+              :value="item.value"
+              :label="item.label"
 
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="时间">
-            <el-date-picker
-              v-model="dateRange"
-              style="width: 240px"
-              value-format="yyyy-MM-dd"
-              :type="dateRangeType"
-              range-separator="-"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              :picker-options="pickerOptions"
-            ></el-date-picker>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-      <div class="chart">
-        <el-row :gutter="20" class="chart-margin">
-          <el-col :span="12">
-            <div class="chart chart-wrapper">
-              <PieLayerRateCharts/>
-            </div>
-          </el-col>
-          <el-col :span="12">
-            <div class="chart chart-wrapper">
-              <PieRoseCharts/>
-            </div>
-          </el-col>
-          <el-col :span="12">
-            <div class="chart chart-wrapper">
-              <PieTotalCharts/>
-            </div>
-          </el-col>
-          <el-col :span="12">
-            <div class="chart chart-wrapper">
-              <PieTotalRateCharts/>
-            </div>
-          </el-col>
-        </el-row>
-      </div>
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="时间">
+          <el-date-picker
+            v-model="dateRange"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            :type="dateRangeType"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :picker-options="pickerOptions"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
     </div>
-    <div v-else>
-      <div style="text-align: center">
-        <h1 style="text-align: center">数据统计</h1>
-      </div>
+    <div class="chart">
+      <el-row :gutter="20" class="chart-margin">
+        <el-col :span="12">
+          <div class="chart chart-wrapper">
+            <PieLayerRateCharts/>
+          </div>
+        </el-col>
+        <el-col :span="12">
+          <div class="chart chart-wrapper">
+            <PieRoseCharts/>
+          </div>
+        </el-col>
+        <el-col :span="12">
+          <div class="chart chart-wrapper">
+            <PieTotalCharts/>
+          </div>
+        </el-col>
+        <el-col :span="12">
+          <div class="chart chart-wrapper">
+            <PieTotalRateCharts/>
+          </div>
+        </el-col>
+      </el-row>
     </div>
   </div>
 </template>
@@ -72,6 +89,7 @@ import {checkPermi} from '@/utils/permission'
 import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
 import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
+import {getChoice, listChoice} from "@/api/choice/choice";
 
 const now = new Date()
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -183,17 +201,31 @@ export default {
             }
           }
         ]
-      }
+      },
+      choiceList: [],
+      choiceQuery: {},
+      choiceLoading: false
     }
   },
   created() {
-    this.hasPerm = checkPermi(['statistics'])
-    if (this.hasPerm) {
-
-    }
+    this.getChoiceList()
   },
   methods: {
     checkPermi,
+    //查询选择
+    getChoiceList() {
+      listChoice().then(response => {
+        this.choiceList = response.rows
+      })
+    },
+    remoteChoiceList(keyword) {
+      this.choiceQuery.selectedContractor = keyword
+      this.choiceLoading = true
+      listChoice(this.choiceQuery).then(response => {
+        this.choiceList = response.rows
+        this.choiceLoading = false
+      })
+    },
     /**初始化时间*/
     initQueryParams() {
       if (this.dateRange && this.dateRange.length > 0) {
