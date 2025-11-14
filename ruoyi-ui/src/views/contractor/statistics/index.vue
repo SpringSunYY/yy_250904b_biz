@@ -59,7 +59,8 @@
       <el-row :gutter="20" class="chart-margin">
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieLayerRateCharts/>
+            <PieLayerRateCharts :chart-data="trainingRateStatisticsData"
+                                :chart-title="trainingRateStatisticsName"/>
           </div>
         </el-col>
         <el-col :span="12">
@@ -90,6 +91,7 @@ import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
 import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
 import {getChoice, listChoice} from "@/api/choice/choice";
+import {trainingRateStatistics} from "@/api/contractor/statistics";
 
 const now = new Date()
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -114,7 +116,8 @@ export default {
   dicts: ['equip_source', 'equip_levels', 'equip_dept', 'equip_user', 'equip_status', 'equip_order', 'equip_type', 'equip_location', 'sys_yes_no'],
   data() {
     return {
-
+      trainingRateStatisticsData: [],
+      trainingRateStatisticsName: "培训合格率",
       //是否有权限
       hasPerm: false,
       //默认时间为最近六个月,并格式化为yyyy-MM
@@ -122,7 +125,7 @@ export default {
         formatDateToDay(start),
         formatDateToDay(now)
       ],
-      dateType: 'month',
+      dateType: 'year',
       dateRangeType: 'monthrange',
       dateTypeOptions: [
         {
@@ -209,9 +212,16 @@ export default {
   },
   created() {
     this.getChoiceList()
+    this.getTrainingRateStatisticsData()
   },
   methods: {
     checkPermi,
+    getTrainingRateStatisticsData() {
+      this.initQueryParams()
+      trainingRateStatistics(this.queryParams).then(response => {
+        this.trainingRateStatisticsData = response.data
+      })
+    },
     //查询选择
     getChoiceList() {
       listChoice().then(response => {
@@ -236,6 +246,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
+      this.getTrainingRateStatisticsData()
     },
     /** 重置按钮操作 */
     resetQuery() {

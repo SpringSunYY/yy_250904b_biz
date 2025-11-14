@@ -32,7 +32,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['training:attendance:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -43,7 +44,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['training:attendance:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -54,7 +56,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['training:attendance:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -64,22 +67,23 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['training:attendance:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="attendanceList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="id" v-if="columns[0].visible" />
-      <el-table-column label="培训名称" align="center" prop="trainingName" v-if="columns[1].visible" />
-      <el-table-column label="姓名" align="center" prop="personnelName" v-if="columns[2].visible" />
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="序号" align="center" prop="id" v-if="columns[0].visible"/>
+      <el-table-column label="培训名称" align="center" prop="trainingName" v-if="columns[1].visible"/>
+      <el-table-column label="姓名" align="center" prop="personnelName" v-if="columns[2].visible"/>
       <el-table-column label="考试时间" align="center" prop="examTime" width="180" v-if="columns[3].visible">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.examTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="考试分数" align="center" prop="examScore" v-if="columns[4].visible" />
+      <el-table-column label="考试分数" align="center" prop="examScore" v-if="columns[4].visible"/>
       <el-table-column label="考核结果" align="center" prop="assessmentResult" v-if="columns[5].visible">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.contractor_training_result" :value="scope.row.assessmentResult"/>
@@ -108,7 +112,7 @@
           <span>{{ parseTime(scope.row.retakeTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="补考成绩" align="center" prop="retakeScore" v-if="columns[9].visible" />
+      <el-table-column label="补考成绩" align="center" prop="retakeScore" v-if="columns[9].visible"/>
       <el-table-column label="最终判定结果" align="center" prop="finalResult" v-if="columns[10].visible">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.contractor_final_result" :value="mapFinalResultValue(scope.row.finalResult)"/>
@@ -127,7 +131,7 @@
           <span v-else>无</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" v-if="columns[12].visible" />
+      <el-table-column label="备注" align="center" prop="remark" v-if="columns[12].visible"/>
       <el-table-column label="创建时间" align="center" prop="createdAt" width="180" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createdAt, '{y}-{m}-{d}') }}</span>
@@ -141,14 +145,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['training:attendance:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['training:attendance:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -165,30 +171,31 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="培训名称" prop="trainingId">
-          <el-select v-model="form.trainingName" placeholder="请选择培训名称" clearable @change="handleTrainingChange">
+          <el-select v-model="form.trainingId" placeholder="请选择培训名称" clearable @change="handleTrainingChange">
             <el-option
               v-for="training in trainingRecordsList"
               :key="training.id"
               :label="training.trainingName"
-              :value="training.trainingId">
+              :value="training.id">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="姓名" prop="personnelName">
           <el-input v-model="form.personnelName" placeholder="请输入姓名" readonly>
-            <el-button slot="append" icon="el-icon-search" @click="handleSelectPersonnel" :disabled="!form.trainingName"></el-button>
+            <el-button slot="append" icon="el-icon-search" @click="handleSelectPersonnel"
+                       :disabled="!form.trainingName"></el-button>
           </el-input>
         </el-form-item>
         <el-form-item label="考试时间" prop="examTime">
           <el-date-picker clearable
-            v-model="form.examTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择考试时间">
+                          v-model="form.examTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择考试时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="考试分数" prop="examScore">
-          <el-input v-model="form.examScore" placeholder="请输入考试分数" />
+          <el-input v-model="form.examScore" placeholder="请输入考试分数"/>
         </el-form-item>
         <el-form-item label="考核结果" prop="assessmentResult">
           <el-select v-model="form.assessmentResult" placeholder="请选择考核结果">
@@ -215,15 +222,15 @@
         </el-form-item>
         <el-form-item label="补考时间" prop="retakeTime">
           <el-date-picker clearable
-            v-model="form.retakeTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择补考时间"
-            :disabled="form.needRetake === 'N'">
+                          v-model="form.retakeTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择补考时间"
+                          :disabled="form.needRetake === 'N'">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="补考成绩" prop="retakeScore">
-          <el-input v-model="form.retakeScore" placeholder="请输入补考成绩" :disabled="form.needRetake === 'N'" />
+          <el-input v-model="form.retakeScore" placeholder="请输入补考成绩" :disabled="form.needRetake === 'N'"/>
         </el-form-item>
         <el-form-item label="最终判定结果" prop="finalResult">
           <el-select v-model="form.finalResult" placeholder="请选择最终判定结果" :disabled="form.needRetake === 'N'">
@@ -239,7 +246,7 @@
           <file-upload v-model="form.retakePaper" :disabled="form.needRetake === 'N'"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -273,14 +280,15 @@
         </el-form-item>
       </el-form>
 
-      <el-table v-loading="personLoading" :data="personList" @row-dblclick="handleSelectPersonRow" highlight-current-row>
-        <el-table-column label="项目名称" align="center" prop="projectName" />
-        <el-table-column label="承包商" align="center" prop="contractorName" />
-        <el-table-column label="姓名" align="center" prop="personnelName" />
-        <el-table-column label="身份证号" align="center" prop="idCardNumber" />
-        <el-table-column label="职务" align="center" prop="title" />
-        <el-table-column label="工种" align="center" prop="workType" />
-        <el-table-column label="联系方式" align="center" prop="contactPhone" />
+      <el-table v-loading="personLoading" :data="personList" @row-dblclick="handleSelectPersonRow"
+                highlight-current-row>
+        <el-table-column label="项目名称" align="center" prop="projectName"/>
+        <el-table-column label="承包商" align="center" prop="contractorName"/>
+        <el-table-column label="姓名" align="center" prop="personnelName"/>
+        <el-table-column label="身份证号" align="center" prop="idCardNumber"/>
+        <el-table-column label="职务" align="center" prop="title"/>
+        <el-table-column label="工种" align="center" prop="workType"/>
+        <el-table-column label="联系方式" align="center" prop="contactPhone"/>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
@@ -288,7 +296,8 @@
               type="text"
               icon="el-icon-check"
               @click="handleSelectPersonRow(scope.row)"
-            >选择</el-button>
+            >选择
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -309,9 +318,9 @@
 </template>
 
 <script>
-import { listAttendance, getAttendance, delAttendance, addAttendance, updateAttendance } from "@/api/training/attendance";
-import { listRecords } from "@/api/training/records";
-import { listRegister } from "@/api/personnel/register";
+import {listAttendance, getAttendance, delAttendance, addAttendance, updateAttendance} from "@/api/training/attendance";
+import {listRecords} from "@/api/training/records";
+import {listRegister} from "@/api/personnel/register";
 
 export default {
   name: "Attendance",
@@ -366,29 +375,29 @@ export default {
       form: {},
       // 列信息
       columns: [
-        { key: 0, label: `序号`, visible: true },
-        { key: 1, label: `培训名称`, visible: true },
-        { key: 2, label: `姓名`, visible: true },
-        { key: 3, label: `考试时间`, visible: true },
-        { key: 4, label: `考试分数`, visible: true },
-        { key: 5, label: `考核结果`, visible: true },
-        { key: 6, label: `考试试卷`, visible: true },
-        { key: 7, label: `是否需要补考`, visible: true },
-        { key: 8, label: `补考时间`, visible: true },
-        { key: 9, label: `补考成绩`, visible: true },
-        { key: 10, label: `最终判定结果`, visible: true },
-        { key: 11, label: `补考试卷`, visible: true },
-        { key: 12, label: `备注`, visible: true },
-        { key: 13, label: `创建时间`, visible: true },
-        { key: 14, label: `操作`, visible: true }
+        {key: 0, label: `序号`, visible: true},
+        {key: 1, label: `培训名称`, visible: true},
+        {key: 2, label: `姓名`, visible: true},
+        {key: 3, label: `考试时间`, visible: true},
+        {key: 4, label: `考试分数`, visible: true},
+        {key: 5, label: `考核结果`, visible: true},
+        {key: 6, label: `考试试卷`, visible: true},
+        {key: 7, label: `是否需要补考`, visible: true},
+        {key: 8, label: `补考时间`, visible: true},
+        {key: 9, label: `补考成绩`, visible: true},
+        {key: 10, label: `最终判定结果`, visible: true},
+        {key: 11, label: `补考试卷`, visible: true},
+        {key: 12, label: `备注`, visible: true},
+        {key: 13, label: `创建时间`, visible: true},
+        {key: 14, label: `操作`, visible: true}
       ],
       // 表单校验
       rules: {
         trainingName: [
-          { required: true, message: "培训名称不能为空", trigger: "change" }
+          {required: true, message: "培训名称不能为空", trigger: "change"}
         ],
         personnelName: [
-          { required: true, message: "姓名不能为空", trigger: "blur" }
+          {required: true, message: "姓名不能为空", trigger: "blur"}
         ]
       },
       // 当前选中的培训记录
@@ -415,13 +424,17 @@ export default {
       });
     },
     // 处理培训名称变更
-    handleTrainingChange(trainingName) {
+    handleTrainingChange() {
       // 清空之前选择的人员信息
       this.form.personnelName = "";
       this.form.personnelId = null;
-
+      console.log(this.form.trainingId);
       // 查找选中的培训记录
-      this.selectedTraining = this.trainingRecordsList.find(item => item.trainingName === trainingName);
+      this.selectedTraining = this.trainingRecordsList.find(item => item.id === this.form.trainingId);
+      if (this.selectedTraining) {
+        this.form.trainingName = this.selectedTraining.trainingName;
+        console.log(this.selectedTraining);
+      }
     },
     // 处理是否需要补考变更
     handleNeedRetakeChange(value) {
@@ -544,7 +557,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -595,12 +608,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除人员参训记录编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除人员参训记录编号为"' + ids + '"的数据项？').then(function () {
         return delAttendance(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

@@ -68,6 +68,20 @@
         <include refid="selectBizTrainingAttendanceVo"/>
         where id = #{id}
     </select>
+    <select id="selectTrainingRecordHistory" resultType="com.ruoyi.statistics.domain.ro.StatisticsRo">
+        select training_id as name,
+        count(*) as value
+        from biz_training_attendance
+        <where>
+            <if test="trainingIds != null and trainingIds.size() > 0 ">
+                and training_id in
+                <foreach item="item" collection="trainingIds" separator="," close=")" index="index" open="(">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        group by name
+    </select>
 
     <insert id="insertBizTrainingAttendance" parameterType="BizTrainingAttendance" useGeneratedKeys="true"
             keyProperty="id">

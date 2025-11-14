@@ -207,7 +207,7 @@ export default {
           textStyle: {
             rich: {
               a: {color: '#2793FF', fontSize: 36, fontWeight: 600},
-              b: {color: '#485373', fontSize: 14}
+              b: {color: '#ffffff', fontSize: 14}
             }
           },
           textAlign: 'center',

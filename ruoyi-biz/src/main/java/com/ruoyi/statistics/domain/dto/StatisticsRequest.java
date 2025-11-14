@@ -24,4 +24,6 @@ public class StatisticsRequest {
      * 时间类型 日、月、季度
      */
     private String dateType;
+
+    private Long choiceId;
 }

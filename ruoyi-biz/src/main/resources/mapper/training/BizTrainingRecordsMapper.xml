@@ -78,6 +78,26 @@
         <include refid="selectBizTrainingRecordsVo"/>
         where id = #{id}
     </select>
+    <select id="selectBizTrainingRecordsListByStatistics"
+           resultMap="BizTrainingRecordsResult">
+        <include refid="selectBizTrainingRecordsVo"/>
+        <where>
+            <if test="choiceId != null">and choice_id = #{choiceId}</if>
+            <if test="trainingType != null">and training_type = #{trainingType}</if>
+            <if test="startDate != null and startDate != '' and endDate!= null and endDate != ''">
+                and created_at >= #{startDate}
+                and created_at &lt; DATE_ADD(#{endDate}, INTERVAL 1
+                <choose>
+                    <when test="dateType == 'day'">DAY</when>
+                    <when test="dateType == 'month'">MONTH</when>
+                    <when test="dateType == 'quarter'">QUARTER</when>
+                    <when test="dateType == 'year'">YEAR</when>
+                    <otherwise>DAY</otherwise>
+                </choose>
+                )
+            </if>
+        </where>
+    </select>
 
     <insert id="insertBizTrainingRecords" parameterType="BizTrainingRecords" useGeneratedKeys="true" keyProperty="id">
         insert into biz_training_records

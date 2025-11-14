@@ -27,5 +27,5 @@ public class StatisticsDto {
      */
     private String dateType;
 
-    private List<Long> equipIds;
+    private Long choiceId;
 }

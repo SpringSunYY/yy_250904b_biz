@@ -1,7 +1,14 @@
 package com.ruoyi.statistics.controller;
 
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.statistics.domain.dto.StatisticsDto;
+import com.ruoyi.statistics.service.IBizStatisticsService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
 
 /**
  * 统计
@@ -13,6 +20,19 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/statistics")
-public class BizStatisticsController {
+public class BizStatisticsController extends BaseController {
+    @Resource
+    private IBizStatisticsService statisticsService;
 
+    /**
+     * 承包商人员入厂培训合格率
+     *
+     * @param statisticsDto
+     * @return
+     */
+    @PreAuthorize("@ss.hasPermi('contractor:statistics')")
+    @RequestMapping("/trainingRate")
+    public AjaxResult trainingRate(StatisticsDto statisticsDto) {
+        return success(statisticsService.trainingRateStatistics(statisticsDto));
+    }
 }
