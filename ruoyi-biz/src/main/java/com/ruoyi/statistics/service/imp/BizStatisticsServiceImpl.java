@@ -2,10 +2,12 @@ package com.ruoyi.statistics.service.imp;
 
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.prepare.mapper.BizToolInventoryMapper;
 import com.ruoyi.statistics.constants.DateTypeConstants;
 import com.ruoyi.statistics.domain.dto.StatisticsDto;
 import com.ruoyi.statistics.domain.jo.StatisticsTempJo;
 import com.ruoyi.statistics.domain.ro.StatisticsRo;
+import com.ruoyi.statistics.domain.ro.StatisticsToolRo;
 import com.ruoyi.statistics.domain.vo.PieStatisticsVo;
 import com.ruoyi.statistics.service.IBizStatisticsService;
 import com.ruoyi.training.domain.BizTrainingRecords;
@@ -16,7 +18,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.function.BiFunction;
-import java.util.stream.Collectors;
 
 /**
  * 统计
@@ -33,6 +34,9 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
 
     @Resource
     private BizTrainingAttendanceMapper trainingAttendanceMapper;
+
+    @Resource
+    private BizToolInventoryMapper toolInventoryMapper;
 
     @Override
     public List<PieStatisticsVo<Long>> trainingRateStatistics(StatisticsDto statisticsDto) {
@@ -151,5 +155,82 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
             notJoin.setValue(notJoinCount);
             pieStatisticsVos.add(notJoin);
         }
+    }
+
+    @Override
+    public List<PieStatisticsVo<Long>> toolInventoryRateStatistics(StatisticsDto statisticsDto) {
+        //查询到工具
+        Long choiceId = statisticsDto.getChoiceId();
+        String dateType = statisticsDto.getDateType();
+        String startDate = statisticsDto.getStartDate();
+        String endDate = statisticsDto.getEndDate();
+        List<StatisticsToolRo> ros = toolInventoryMapper.selectToolInventoryStatistics(choiceId, dateType, startDate, endDate);
+        ArrayList<PieStatisticsVo<Long>> result = new ArrayList<>();
+        //构建结果，如果是天
+        if (DateTypeConstants.DAY.equals(dateType)) {
+            builderToolInventoryRateResult(null, ros, result);
+        } else if (DateTypeConstants.MONTH.equals(dateType)) {
+            processToolInventoryRateResult(ros, result, DateUtils.YYYY_MM, (type, date) -> {
+                return DateUtils.parseDateToStr(type, DateUtils.parseDate(date));
+            });
+        } else if (DateTypeConstants.QUARTER.equals(dateType)) {
+            processToolInventoryRateResult(ros, result, DateUtils.YYYY_QQ, (type, date) -> {
+                return DateUtils.formatQuarterDate(DateUtils.parseDate(date));
+            });
+        } else {
+            processToolInventoryRateResult(ros, result, DateUtils.YYYY, (type, date) -> {
+                return DateUtils.parseDateToStr(type, DateUtils.parseDate(date));
+            });
+        }
+        return result;
+
+    }
+
+    private void processToolInventoryRateResult(List<StatisticsToolRo> ros,
+                                                ArrayList<PieStatisticsVo<Long>> result,
+                                                String dateType,
+                                                BiFunction<String, String, String> formatter) {
+        //构建一个时间的map
+        Map<String, List<StatisticsToolRo>> dateMap = new HashMap<>();
+        for (StatisticsToolRo ro : ros) {
+            String dateToStr = formatter.apply(dateType, ro.getDate());
+            if (!dateMap.containsKey(dateToStr)) {
+                ArrayList<StatisticsToolRo> value = new ArrayList<>();
+                value.add(ro);
+                dateMap.put(dateToStr, value);
+            } else {
+                dateMap.get(dateToStr).add(ro);
+            }
+        }
+        for (Map.Entry<String, List<StatisticsToolRo>> entry : dateMap.entrySet()) {
+            String key = entry.getKey();
+            List<StatisticsToolRo> value = entry.getValue();
+            builderToolInventoryRateResult(key, value, result);
+        }
+    }
+
+    private static void builderToolInventoryRateResult(String prefix, List<StatisticsToolRo> ros, ArrayList<PieStatisticsVo<Long>> result) {
+        Long totalValue = 0L;
+        Long intactValue = 0L;
+        for (StatisticsToolRo ro : ros) {
+            totalValue += ro.getValue();
+            if (ro.getIntegrityCheck().equals("1")) {
+                intactValue += ro.getValue();
+            }
+        }
+        String intactName = "完好";
+        String noIntactName = "非完好";
+        if (StringUtils.isNotEmpty(prefix)) {
+            intactName = prefix + "-完好";
+            noIntactName = prefix + "-非完好";
+        }
+        PieStatisticsVo<Long> intactVo = new PieStatisticsVo<>();
+        intactVo.setName(intactName);
+        intactVo.setValue(intactValue);
+        PieStatisticsVo<Long> noIntactVo = new PieStatisticsVo<>();
+        noIntactVo.setName(noIntactName);
+        noIntactVo.setValue(totalValue - intactValue);
+        result.add(intactVo);
+        result.add(noIntactVo);
     }
 }

@@ -7,3 +7,12 @@ export function trainingRateStatistics(query) {
     params: query
   })
 }
+
+
+export function toolInventoryRateStatistics(query) {
+  return request({
+    url: '/statistics/toolInventoryRate',
+    method: 'get',
+    params: query
+  })
+}

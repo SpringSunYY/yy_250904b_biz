@@ -1,50 +1,94 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.prepare.mapper.BizToolInventoryMapper">
-    
+
     <resultMap type="BizToolInventory" id="BizToolInventoryResult">
-        <result property="toolId"    column="tool_id"    />
-        <result property="toolCode"    column="tool_code"    />
-        <result property="choiceId"    column="choice_id"    />
-        <result property="projectName"    column="project_name"    />
-        <result property="contractorName"    column="contractor_name"    />
-        <result property="toolName"    column="tool_name"    />
-        <result property="toolType"    column="tool_type"    />
-        <result property="toolModel"    column="tool_model"    />
-        <result property="manufacturer"    column="manufacturer"    />
-        <result property="productionDate"    column="production_date"    />
-        <result property="purchaseDate"    column="purchase_date"    />
-        <result property="toolStatus"    column="tool_status"    />
-        <result property="integrityCheck"    column="integrity_check"    />
-        <result property="securityStandards"    column="security_standards"    />
-        <result property="jobSafety"    column="job_safety"    />
-        <result property="photo"    column="photo"    />
-        <result property="remarks"    column="remarks"    />
-        <result property="createdBy"    column="created_by"    />
-        <result property="createdAt"    column="created_at"    />
-        <result property="updatedBy"    column="updated_by"    />
-        <result property="updatedAt"    column="updated_at"    />
+        <result property="toolId" column="tool_id"/>
+        <result property="toolCode" column="tool_code"/>
+        <result property="choiceId" column="choice_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="contractorName" column="contractor_name"/>
+        <result property="toolName" column="tool_name"/>
+        <result property="toolType" column="tool_type"/>
+        <result property="toolModel" column="tool_model"/>
+        <result property="manufacturer" column="manufacturer"/>
+        <result property="productionDate" column="production_date"/>
+        <result property="purchaseDate" column="purchase_date"/>
+        <result property="toolStatus" column="tool_status"/>
+        <result property="integrityCheck" column="integrity_check"/>
+        <result property="securityStandards" column="security_standards"/>
+        <result property="jobSafety" column="job_safety"/>
+        <result property="photo" column="photo"/>
+        <result property="remarks" column="remarks"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedAt" column="updated_at"/>
     </resultMap>
 
     <sql id="selectBizToolInventoryVo">
-        select tool_id, tool_code, choice_id, project_name, contractor_name, tool_name, tool_type, tool_model, manufacturer, production_date, purchase_date, tool_status, integrity_check, security_standards, job_safety, photo, remarks, created_by, created_at, updated_by, updated_at from biz_tool_inventory
+        select tool_id,
+               tool_code,
+               choice_id,
+               project_name,
+               contractor_name,
+               tool_name,
+               tool_type,
+               tool_model,
+               manufacturer,
+               production_date,
+               purchase_date,
+               tool_status,
+               integrity_check,
+               security_standards,
+               job_safety,
+               photo,
+               remarks,
+               created_by,
+               created_at,
+               updated_by,
+               updated_at
+        from biz_tool_inventory
     </sql>
 
     <select id="selectBizToolInventoryList" parameterType="BizToolInventory" resultMap="BizToolInventoryResult">
         <include refid="selectBizToolInventoryVo"/>
-        <where>  
-            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
-            <if test="contractorName != null  and contractorName != ''"> and contractor_name like concat('%', #{contractorName}, '%')</if>
-            <if test="toolName != null  and toolName != ''"> and tool_name like concat('%', #{toolName}, '%')</if>
-            <if test="toolType != null  and toolType != ''"> and tool_type = #{toolType}</if>
+        <where>
+            <if test="projectName != null  and projectName != ''">and project_name like concat('%', #{projectName},
+                '%')
+            </if>
+            <if test="contractorName != null  and contractorName != ''">and contractor_name like concat('%',
+                #{contractorName}, '%')
+            </if>
+            <if test="toolName != null  and toolName != ''">and tool_name like concat('%', #{toolName}, '%')</if>
+            <if test="toolType != null  and toolType != ''">and tool_type = #{toolType}</if>
         </where>
     </select>
-    
+
     <select id="selectBizToolInventoryByToolId" parameterType="Long" resultMap="BizToolInventoryResult">
         <include refid="selectBizToolInventoryVo"/>
         where tool_id = #{toolId}
+    </select>
+    <select id="selectToolInventoryStatistics" resultType="com.ruoyi.statistics.domain.ro.StatisticsToolRo">
+        select count(*) as value,created_at date ,integrity_check as integrityCheck from biz_tool_inventory
+        <where>
+            <if test="choiceId != null">and choice_id = #{choiceId}</if>
+            <if test="startDate != null and startDate != '' and endDate!= null and endDate != ''">
+                and created_at >= #{startDate}
+                and created_at &lt; DATE_ADD(#{endDate}, INTERVAL 1
+                <choose>
+                    <when test="dateType == 'day'">DAY</when>
+                    <when test="dateType == 'month'">MONTH</when>
+                    <when test="dateType == 'quarter'">QUARTER</when>
+                    <when test="dateType == 'year'">YEAR</when>
+                    <otherwise>DAY</otherwise>
+                </choose>
+                )
+            </if>
+        </where>
+        group by created_at,integrity_check
     </select>
 
     <insert id="insertBizToolInventory" parameterType="BizToolInventory" useGeneratedKeys="true" keyProperty="toolId">
@@ -70,7 +114,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">created_at,</if>
             <if test="updatedBy != null">updated_by,</if>
             <if test="updatedAt != null">updated_at,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="toolCode != null">#{toolCode},</if>
             <if test="choiceId != null">#{choiceId},</if>
@@ -92,7 +136,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createdAt != null">#{createdAt},</if>
             <if test="updatedBy != null">#{updatedBy},</if>
             <if test="updatedAt != null">#{updatedAt},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBizToolInventory" parameterType="BizToolInventory">
@@ -123,11 +167,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteBizToolInventoryByToolId" parameterType="Long">
-        delete from biz_tool_inventory where tool_id = #{toolId}
+        delete
+        from biz_tool_inventory
+        where tool_id = #{toolId}
     </delete>
 
     <delete id="deleteBizToolInventoryByToolIds" parameterType="String">
-        delete from biz_tool_inventory where tool_id in 
+        delete from biz_tool_inventory where tool_id in
         <foreach item="toolId" collection="array" open="(" separator="," close=")">
             #{toolId}
         </foreach>

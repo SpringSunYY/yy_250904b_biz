@@ -65,7 +65,11 @@
         </el-col>
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieRoseCharts/>
+            <PieTotalRateCharts :chart-data="toolInventoryRateStatisticsData"
+                                :chart-title="toolInventoryRateStatisticsName"
+                                :total="toolInventoryRateTotal"
+                                :rateValue="100"
+                                rateSymbol="%"/>
           </div>
         </el-col>
         <el-col :span="12">
@@ -75,7 +79,7 @@
         </el-col>
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieTotalRateCharts/>
+            <PieRoseCharts/>
           </div>
         </el-col>
       </el-row>
@@ -90,8 +94,8 @@ import {checkPermi} from '@/utils/permission'
 import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
 import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
-import {getChoice, listChoice} from "@/api/choice/choice";
-import {trainingRateStatistics} from "@/api/contractor/statistics";
+import {listChoice} from "@/api/choice/choice";
+import {toolInventoryRateStatistics, trainingRateStatistics} from "@/api/contractor/statistics";
 
 const now = new Date()
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -118,6 +122,9 @@ export default {
     return {
       trainingRateStatisticsData: [],
       trainingRateStatisticsName: "培训合格率",
+      toolInventoryRateStatisticsData: [],
+      toolInventoryRateStatisticsName: "工器具检查",
+      toolInventoryRateTotal: 0,
       //是否有权限
       hasPerm: false,
       //默认时间为最近六个月,并格式化为yyyy-MM
@@ -213,6 +220,7 @@ export default {
   created() {
     this.getChoiceList()
     this.getTrainingRateStatisticsData()
+    this.getToolInventoryRateStatisticsData()
   },
   methods: {
     checkPermi,
@@ -220,6 +228,15 @@ export default {
       this.initQueryParams()
       trainingRateStatistics(this.queryParams).then(response => {
         this.trainingRateStatisticsData = response.data
+      })
+    },
+    getToolInventoryRateStatisticsData() {
+      this.initQueryParams()
+      toolInventoryRateStatistics(this.queryParams).then(response => {
+        this.toolInventoryRateStatisticsData = response.data
+        if (response.data.length > 0) {
+          this.toolInventoryRateTotal = response.data.reduce((acc, cur) => Number(acc) + Number(cur.value), 0)
+        }
       })
     },
     //查询选择
@@ -247,6 +264,7 @@ export default {
     /** 搜索按钮操作 */
     handleQuery() {
       this.getTrainingRateStatisticsData()
+      this.getToolInventoryRateStatisticsData()
     },
     /** 重置按钮操作 */
     resetQuery() {
