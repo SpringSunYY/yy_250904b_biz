@@ -1,5 +1,8 @@
 package com.ruoyi.statistics.service.imp;
 
+import com.ruoyi.choice.domain.BizContractorChoice;
+import com.ruoyi.choice.mapper.BizContractorChoiceMapper;
+import com.ruoyi.choice.mapper.BizContractorContractMapper;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.prepare.mapper.BizToolInventoryMapper;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /**
  * 统计
@@ -37,6 +41,12 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
 
     @Resource
     private BizToolInventoryMapper toolInventoryMapper;
+
+    @Resource
+    private BizContractorChoiceMapper bizContractorChoiceMapper;
+
+    @Resource
+    private BizContractorContractMapper bizContractorContractMapper;
 
     @Override
     public List<PieStatisticsVo<Long>> trainingRateStatistics(StatisticsDto statisticsDto) {
@@ -186,6 +196,7 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
 
     }
 
+
     private void processToolInventoryRateResult(List<StatisticsToolRo> ros,
                                                 ArrayList<PieStatisticsVo<Long>> result,
                                                 String dateType,
@@ -232,5 +243,104 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
         noIntactVo.setValue(totalValue - intactValue);
         result.add(intactVo);
         result.add(noIntactVo);
+    }
+
+
+    @Override
+    public List<PieStatisticsVo<Long>> securityAgreementRateStatistics(StatisticsDto statisticsDto) {
+        //查询到选择承包商总数
+        String dateType = statisticsDto.getDateType();
+        String startDate = statisticsDto.getStartDate();
+        String endDate = statisticsDto.getEndDate();
+        List<BizContractorChoice> choiceRos = bizContractorChoiceMapper.selectContractorChoiceStatistics(dateType, startDate, endDate);
+        if (StringUtils.isEmpty(choiceRos)) {
+            return new ArrayList<>();
+        }
+        List<Long> choiceIds = choiceRos.stream().map(BizContractorChoice::getChoiceId).collect(Collectors.toList());
+        //查询时间范围内的所有协议
+        List<StatisticsRo<Long>> contractRos = bizContractorContractMapper.selectContractorContractStatistics(choiceIds);
+        //创建map，遍历每个结果有多少个
+        Map<Long, Long> tempMap = new HashMap<>();
+        for (StatisticsRo<Long> ro : contractRos) {
+            long choiceId = Long.parseLong(String.valueOf(ro.getName()));
+            if (!tempMap.containsKey(choiceId)) {
+                tempMap.put(choiceId, ro.getValue());
+            } else {
+                tempMap.put(choiceId, tempMap.get(choiceId) + ro.getValue());
+            }
+        }
+        //创建临时结果
+        List<StatisticsTempJo<Long>> statisticsTempJos = new ArrayList<>();
+        for (BizContractorChoice choiceRo : choiceRos) {
+            StatisticsTempJo<Long> longStatisticsTempJo = new StatisticsTempJo<>();
+            longStatisticsTempJo.setName(choiceRo.getChoiceId());
+            longStatisticsTempJo.setTotal(1L);
+            //value1是值
+            longStatisticsTempJo.setValue1(1L);
+            longStatisticsTempJo.setValue2(tempMap.getOrDefault(choiceRo.getChoiceId(), 0L));
+            longStatisticsTempJo.setDate(choiceRo.getCreatedAt());
+            statisticsTempJos.add(longStatisticsTempJo);
+        }
+        List<PieStatisticsVo<Long>> pieStatisticsVos = new ArrayList<>();
+        //遍历结果集，构建结果
+        if (dateType.equals(DateTypeConstants.DAY)) {
+            //如果是天表示统计所有
+            builderSecurityAgreementRateResult(null, statisticsTempJos, pieStatisticsVos);
+        } else if (dateType.equals(DateTypeConstants.MONTH)) {
+            processSecurityAgreementRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY_MM, DateUtils::parseDateToStr);
+        } else if (dateType.equals(DateTypeConstants.QUARTER)) {
+            processSecurityAgreementRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY_QQ, (type, date) -> {
+                return DateUtils.formatQuarterDate(date);
+            });
+        } else if (dateType.equals(DateTypeConstants.YEAR)) {
+            processSecurityAgreementRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY, DateUtils::parseDateToStr);
+        }
+        return pieStatisticsVos;
+
+    }
+
+    private void processSecurityAgreementRateResult(List<StatisticsTempJo<Long>> statisticsTempJos,
+                                                    List<PieStatisticsVo<Long>> pieStatisticsVos,
+                                                    String dateType,
+                                                    BiFunction<String, Date, String> formatter) {
+        Map<String, List<StatisticsTempJo<Long>>> dateMap = new HashMap<>();
+        for (StatisticsTempJo<Long> statisticsTempJo : statisticsTempJos) {
+            String date = formatter.apply(dateType, statisticsTempJo.getDate());
+            if (!dateMap.containsKey(date)) {
+                ArrayList<StatisticsTempJo<Long>> value = new ArrayList<>();
+                value.add(statisticsTempJo);
+                dateMap.put(date, value);
+            } else {
+                dateMap.get(date).add(statisticsTempJo);
+            }
+        }
+        for (Map.Entry<String, List<StatisticsTempJo<Long>>> entry : dateMap.entrySet()) {
+            builderSecurityAgreementRateResult(entry.getKey(), entry.getValue(), pieStatisticsVos);
+        }
+    }
+
+    private static void builderSecurityAgreementRateResult(String prefix,
+                                                           List<StatisticsTempJo<Long>> statisticsTempJos,
+                                                           List<PieStatisticsVo<Long>> pieStatisticsVos) {
+        Long totalValue = 0L;
+        Long contractValue = 0L;
+        for (StatisticsTempJo<Long> statisticsTempJo : statisticsTempJos) {
+            totalValue++;
+            contractValue += statisticsTempJo.getValue2();
+        }
+        String noContractName = "无协议";
+        String contractName = "有协议";
+        if (StringUtils.isNotEmpty(prefix)) {
+            noContractName = prefix + "-无协议";
+            contractName = prefix + "-有协议";
+        }
+        PieStatisticsVo<Long> noContractVo = new PieStatisticsVo<>();
+        noContractVo.setName(noContractName);
+        noContractVo.setValue(totalValue - contractValue);
+        pieStatisticsVos.add(noContractVo);
+        PieStatisticsVo<Long> contractVo = new PieStatisticsVo<>();
+        contractVo.setName(contractName);
+        contractVo.setValue(contractValue);
+        pieStatisticsVos.add(contractVo);
     }
 }

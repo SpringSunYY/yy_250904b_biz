@@ -47,4 +47,13 @@ public class BizStatisticsController extends BaseController {
     public AjaxResult toolInventoryRate(StatisticsDto statisticsDto) {
         return success(statisticsService.toolInventoryRateStatistics(statisticsDto));
     }
+
+    /**
+     * 承包商安全协议签订完成率
+     */
+    @PreAuthorize("@ss.hasPermi('contractor:statistics')")
+    @RequestMapping("/securityAgreementRate")
+    public AjaxResult securityAgreementRate(StatisticsDto statisticsDto) {
+        return success(statisticsService.securityAgreementRateStatistics(statisticsDto));
+    }
 }

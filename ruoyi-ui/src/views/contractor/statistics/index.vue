@@ -74,7 +74,8 @@
         </el-col>
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieTotalCharts/>
+            <PieTotalCharts :chart-title="securityAgreementRateName"
+                            :chart-data="securityAgreementRateDate"/>
           </div>
         </el-col>
         <el-col :span="12">
@@ -95,7 +96,7 @@ import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
 import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
 import {listChoice} from "@/api/choice/choice";
-import {toolInventoryRateStatistics, trainingRateStatistics} from "@/api/contractor/statistics";
+import {securityAgreementRate, toolInventoryRateStatistics, trainingRateStatistics} from "@/api/contractor/statistics";
 
 const now = new Date()
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -125,6 +126,8 @@ export default {
       toolInventoryRateStatisticsData: [],
       toolInventoryRateStatisticsName: "工器具检查",
       toolInventoryRateTotal: 0,
+      securityAgreementRateDate: [],
+      securityAgreementRateName: "协议完成率",
       //是否有权限
       hasPerm: false,
       //默认时间为最近六个月,并格式化为yyyy-MM
@@ -221,9 +224,16 @@ export default {
     this.getChoiceList()
     this.getTrainingRateStatisticsData()
     this.getToolInventoryRateStatisticsData()
+    this.getSecurityAgreementRateData()
   },
   methods: {
     checkPermi,
+    getSecurityAgreementRateData() {
+      this.initQueryParams()
+      securityAgreementRate(this.queryParams).then(response => {
+        this.securityAgreementRateDate = response.data
+      })
+    },
     getTrainingRateStatisticsData() {
       this.initQueryParams()
       trainingRateStatistics(this.queryParams).then(response => {
@@ -265,6 +275,7 @@ export default {
     handleQuery() {
       this.getTrainingRateStatisticsData()
       this.getToolInventoryRateStatisticsData()
+      this.getSecurityAgreementRateData()
     },
     /** 重置按钮操作 */
     resetQuery() {

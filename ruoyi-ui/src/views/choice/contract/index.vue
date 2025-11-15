@@ -16,7 +16,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['choice:contract:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -27,7 +28,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['choice:contract:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -38,7 +40,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['choice:contract:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -48,16 +51,17 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['choice:contract:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="contractList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="id" v-if="columns[0].visible" />
-      <el-table-column label="项目名称" align="center" prop="projectName" v-if="columns[1].visible" />
-      <el-table-column label="承包商" align="center" prop="contractorName" v-if="columns[2].visible" />
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="序号" align="center" prop="id" v-if="columns[0].visible"/>
+      <el-table-column label="项目名称" align="center" prop="projectName" v-if="columns[1].visible"/>
+      <el-table-column label="承包商" align="center" prop="contractorName" v-if="columns[2].visible"/>
       <el-table-column label="项目合同" align="center" prop="projectContract" v-if="columns[3].visible">
         <template slot-scope="scope">
           <div v-if="scope.row.projectContract && scope.row.projectContract.length > 0">
@@ -143,7 +147,7 @@
           <span>{{ parseTime(scope.row.reviewDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remarks" v-if="columns[12].visible" />
+      <el-table-column label="备注" align="center" prop="remarks" v-if="columns[12].visible"/>
       <el-table-column label="创建时间" align="center" prop="createdAt" width="180" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createdAt, '{y}-{m}-{d}') }}</span>
@@ -157,14 +161,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['choice:contract:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['choice:contract:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -186,17 +192,17 @@
           </el-input>
         </el-form-item>
         <el-form-item label="承包商" prop="contractorName">
-          <el-input v-model="form.contractorName" placeholder="请输入承包商" />
+          <el-input v-model="form.contractorName" placeholder="请输入承包商"/>
         </el-form-item>
         <el-form-item label="项目合同" prop="projectContract">
           <file-upload v-model="form.projectContract"/>
         </el-form-item>
         <el-form-item label="签署时间" prop="signingTime">
           <el-date-picker clearable
-            v-model="form.signingTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择签署时间">
+                          v-model="form.signingTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择签署时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="安全管理协议" prop="safetyManagementAgreement">
@@ -204,10 +210,10 @@
         </el-form-item>
         <el-form-item label="签订日期" prop="signingDate">
           <el-date-picker clearable
-            v-model="form.signingDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择签订日期">
+                          v-model="form.signingDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择签订日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="施工方案" prop="constructionPlan">
@@ -215,10 +221,10 @@
         </el-form-item>
         <el-form-item label="审查日期" prop="reviewTime">
           <el-date-picker clearable
-            v-model="form.reviewTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择审查日期">
+                          v-model="form.reviewTime"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择审查日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="安全作业规程" prop="safeWorkProcedures">
@@ -229,14 +235,14 @@
         </el-form-item>
         <el-form-item label="审查日期" prop="reviewDate">
           <el-date-picker clearable
-            v-model="form.reviewDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择审查日期">
+                          v-model="form.reviewDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择审查日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
-          <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -270,15 +276,15 @@
         </el-form-item>
       </el-form>
       <el-table v-loading="projectLoading" :data="projectList" @row-dblclick="handleSelectProjectRow">
-        <el-table-column label="项目名称" align="center" prop="projectName" />
-        <el-table-column label="拟选承包商" align="center" prop="selectedContractor" />
+        <el-table-column label="项目名称" align="center" prop="projectName"/>
+        <el-table-column label="拟选承包商" align="center" prop="selectedContractor"/>
         <el-table-column label="流程状态" align="center" prop="processStatus">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.process_status" :value="scope.row.processStatus"/>
           </template>
         </el-table-column>
-        <el-table-column label="当前节点" align="center" prop="currentNode" />
-        <el-table-column label="当前处理人" align="center" prop="currentHandler" />
+        <el-table-column label="当前节点" align="center" prop="currentNode"/>
+        <el-table-column label="当前处理人" align="center" prop="currentHandler"/>
         <el-table-column label="创建时间" align="center" prop="createdAt" width="180">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createdAt, '{y}-{m}-{d}') }}</span>
@@ -291,7 +297,8 @@
               type="text"
               icon="el-icon-check"
               @click="handleSelectProjectRow(scope.row)"
-            >选择</el-button>
+            >选择
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -312,8 +319,8 @@
 </template>
 
 <script>
-import { listContract, getContract, delContract, addContract, updateContract } from "@/api/choice/contract";
-import { listChoice } from "@/api/choice/choice";
+import {listContract, getContract, delContract, addContract, updateContract} from "@/api/choice/contract";
+import {listChoice} from "@/api/choice/choice";
 
 export default {
   name: "Contract",
@@ -344,21 +351,21 @@ export default {
       projectSelectOpen: false,
       // 列信息
       columns: [
-        { key: 0, value: 'id', label: '序号', visible: true },
-        { key: 1, value: 'projectName', label: '项目名称', visible: true },
-        { key: 2, value: 'contractorName', label: '承包商', visible: true },
-        { key: 3, value: 'projectContract', label: '项目合同', visible: true },
-        { key: 4, value: 'signingTime', label: '签署时间', visible: true },
-        { key: 5, value: 'safetyManagementAgreement', label: '安全管理协议', visible: true },
-        { key: 6, value: 'signingDate', label: '签订日期', visible: true },
-        { key: 7, value: 'constructionPlan', label: '施工方案', visible: true },
-        { key: 8, value: 'reviewTime', label: '审查日期', visible: true },
-        { key: 9, value: 'safeWorkProcedures', label: '安全作业规程', visible: true },
-        { key: 10, value: 'emergencyResponsePlan', label: '现场处置方案', visible: true },
-        { key: 11, value: 'reviewDate', label: '审查日期', visible: true },
-        { key: 12, value: 'remarks', label: '备注', visible: true },
-        { key: 13, value: 'createdAt', label: '创建时间', visible: true },
-        { key: 14, value: 'operation', label: '操作', visible: true }
+        {key: 0, value: 'id', label: '序号', visible: true},
+        {key: 1, value: 'projectName', label: '项目名称', visible: true},
+        {key: 2, value: 'contractorName', label: '承包商', visible: true},
+        {key: 3, value: 'projectContract', label: '项目合同', visible: true},
+        {key: 4, value: 'signingTime', label: '签署时间', visible: true},
+        {key: 5, value: 'safetyManagementAgreement', label: '安全管理协议', visible: true},
+        {key: 6, value: 'signingDate', label: '签订日期', visible: true},
+        {key: 7, value: 'constructionPlan', label: '施工方案', visible: true},
+        {key: 8, value: 'reviewTime', label: '审查日期', visible: true},
+        {key: 9, value: 'safeWorkProcedures', label: '安全作业规程', visible: true},
+        {key: 10, value: 'emergencyResponsePlan', label: '现场处置方案', visible: true},
+        {key: 11, value: 'reviewDate', label: '审查日期', visible: true},
+        {key: 12, value: 'remarks', label: '备注', visible: true},
+        {key: 13, value: 'createdAt', label: '创建时间', visible: true},
+        {key: 14, value: 'operation', label: '操作', visible: true}
       ],
       // 查询参数
       queryParams: {
@@ -385,10 +392,10 @@ export default {
       // 表单校验
       rules: {
         projectName: [
-          { required: true, message: "项目名称不能为空", trigger: "change" }
+          {required: true, message: "项目名称不能为空", trigger: "change"}
         ],
         contractorName: [
-          { required: true, message: "承包商不能为空", trigger: "change" }
+          {required: true, message: "承包商不能为空", trigger: "change"}
         ],
       }
     };
@@ -448,7 +455,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -490,12 +497,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除合同与协议编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除合同与协议编号为"' + ids + '"的数据项？').then(function () {
         return delContract(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -542,6 +550,7 @@ export default {
     /** 选择项目 */
     handleSelectProjectRow(row) {
       this.form.projectName = row.projectName;
+      this.form.choiceId = row.choiceId;
       this.form.contractorName = row.selectedContractor;
       this.projectSelectOpen = false;
     }

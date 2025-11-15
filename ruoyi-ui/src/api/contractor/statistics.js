@@ -16,3 +16,12 @@ export function toolInventoryRateStatistics(query) {
     params: query
   })
 }
+
+//承包商安全协议签订完成率
+export function securityAgreementRate(query) {
+  return request({
+    url: '/statistics/securityAgreementRate',
+    method: 'get',
+    params: query
+  })
+}
