@@ -81,6 +81,24 @@
         from biz_qualification_audit
         where audit_number like concat('ZG', #{year}, '%')
     </select>
+    <select id="selectBizQualificationAuditByStatistics"
+          resultMap="BizQualificationAuditResult">
+        <include refid="selectBizQualificationAuditVo"/>
+        <where>
+            <if test="startDate != null and startDate != '' and endDate!= null and endDate != ''">
+                and create_time >= #{startDate}
+                and create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1
+                <choose>
+                    <when test="dateType == 'day'">DAY</when>
+                    <when test="dateType == 'month'">MONTH</when>
+                    <when test="dateType == 'quarter'">QUARTER</when>
+                    <when test="dateType == 'year'">YEAR</when>
+                    <otherwise>DAY</otherwise>
+                </choose>
+                )
+            </if>
+        </where>
+    </select>
 
 
     <insert id="insertBizQualificationAudit" parameterType="BizQualificationAudit" useGeneratedKeys="true"

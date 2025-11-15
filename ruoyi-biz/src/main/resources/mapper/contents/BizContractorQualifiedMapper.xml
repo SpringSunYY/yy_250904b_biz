@@ -3,7 +3,7 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.contents.mapper.BizContractorQualifiedMapper">
-    
+
     <resultMap type="BizContractorQualified" id="BizContractorQualifiedResult">
         <result property="qualId"    column="qual_id"    />
         <result property="auditId"    column="audit_id"    />
@@ -25,16 +25,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectBizContractorQualifiedList" parameterType="BizContractorQualified" resultMap="BizContractorQualifiedResult">
         <include refid="selectBizContractorQualifiedVo"/>
-        <where>  
+        <where>
             <if test="contractorName != null  and contractorName != ''"> and contractor_name like concat('%', #{contractorName}, '%')</if>
             <if test="projectCategories != null  and projectCategories != ''"> and FIND_IN_SET(#{projectCategories}, project_categories)</if>
             <if test="contactPerson != null  and contactPerson != ''"> and contact_person = #{contactPerson}</if>
         </where>
     </select>
-    
+
     <select id="selectBizContractorQualifiedByQualId" parameterType="Long" resultMap="BizContractorQualifiedResult">
         <include refid="selectBizContractorQualifiedVo"/>
         where qual_id = #{qualId}
+    </select>
+    <select id="selectBizContractorQualifiedByAuditIds"
+            resultType="com.ruoyi.statistics.domain.ro.StatisticsRo">
+        select count(1) as value, audit_id as name
+        from biz_contractor_qualified
+        <where>
+            <if test="auditIds != null">
+                and audit_id in
+                <foreach item="auditId" collection="auditIds" open="(" separator="," close=")">
+                    #{auditId}
+                </foreach>
+            </if>
+        </where>
+        group by audit_id
     </select>
 
     <insert id="insertBizContractorQualified" parameterType="BizContractorQualified" useGeneratedKeys="true" keyProperty="qualId">
@@ -90,7 +104,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteBizContractorQualifiedByQualIds" parameterType="String">
-        delete from biz_contractor_qualified where qual_id in 
+        delete from biz_contractor_qualified where qual_id in
         <foreach item="qualId" collection="array" open="(" separator="," close=")">
             #{qualId}
         </foreach>

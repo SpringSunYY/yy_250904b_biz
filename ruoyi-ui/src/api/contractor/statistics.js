@@ -25,3 +25,12 @@ export function securityAgreementRate(query) {
     params: query
   })
 }
+
+//承包商资质审查完成率
+export function qualificationRate(query) {
+  return request({
+    url: '/statistics/qualificationRate',
+    method: 'get',
+    params: query
+  })
+}

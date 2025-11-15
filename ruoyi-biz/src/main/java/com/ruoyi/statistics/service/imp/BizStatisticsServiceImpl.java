@@ -5,6 +5,9 @@ import com.ruoyi.choice.mapper.BizContractorChoiceMapper;
 import com.ruoyi.choice.mapper.BizContractorContractMapper;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.contents.mapper.BizContractorQualifiedMapper;
+import com.ruoyi.contractor.domain.BizQualificationAudit;
+import com.ruoyi.contractor.mapper.BizQualificationAuditMapper;
 import com.ruoyi.prepare.mapper.BizToolInventoryMapper;
 import com.ruoyi.statistics.constants.DateTypeConstants;
 import com.ruoyi.statistics.domain.dto.StatisticsDto;
@@ -47,6 +50,12 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
 
     @Resource
     private BizContractorContractMapper bizContractorContractMapper;
+
+    @Resource
+    private BizQualificationAuditMapper bizQualificationAuditMapper;
+
+    @Resource
+    private BizContractorQualifiedMapper bizContractorQualifiedMapper;
 
     @Override
     public List<PieStatisticsVo<Long>> trainingRateStatistics(StatisticsDto statisticsDto) {
@@ -342,5 +351,98 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
         contractVo.setName(contractName);
         contractVo.setValue(contractValue);
         pieStatisticsVos.add(contractVo);
+    }
+
+
+    @Override
+    public List<PieStatisticsVo<Long>> qualificationRateStatistics(StatisticsDto statisticsDto) {
+        String dateType = statisticsDto.getDateType();
+        String startDate = statisticsDto.getStartDate();
+        String endDate = statisticsDto.getEndDate();
+        //查询到所有的承包商资格
+        List<BizQualificationAudit> audits = bizQualificationAuditMapper.selectBizQualificationAuditByStatistics(dateType, startDate, endDate);
+        if (StringUtils.isEmpty(audits)) {
+            return new ArrayList<>();
+        }
+        //拿到所有的auditId
+        List<Long> auditIds = audits.stream().map(BizQualificationAudit::getAuditId).collect(Collectors.toList());
+        //根据auditId查询统计所有的合格承包商
+        List<StatisticsRo<Long>> auditRos = bizContractorQualifiedMapper.selectBizContractorQualifiedByAuditIds(auditIds);
+        //转为map
+        Map<Long, Long> auditMap = new HashMap<>(auditRos.size());
+        for (StatisticsRo<Long> auditRo : auditRos) {
+            auditMap.put(Long.parseLong(String.valueOf(auditRo.getName())), auditRo.getValue());
+        }
+        //创建临时结果
+        List<StatisticsTempJo<Long>> statisticsTempJos = new ArrayList<>();
+        for (BizQualificationAudit audit : audits) {
+            StatisticsTempJo<Long> longStatisticsTempJo = new StatisticsTempJo<>();
+            longStatisticsTempJo.setName(audit.getAuditId());
+            //value1存储1
+            longStatisticsTempJo.setValue1(1L);
+            //value2存储auditId对应的数量
+            longStatisticsTempJo.setValue2(auditMap.getOrDefault(audit.getAuditId(), 0L));
+            longStatisticsTempJo.setDate(audit.getApplyDate());
+            statisticsTempJos.add(longStatisticsTempJo);
+        }
+        List<PieStatisticsVo<Long>> pieStatisticsVos = new ArrayList<>();
+        if (dateType.equals(DateTypeConstants.DAY)) {
+            //如果是天表示统计所有
+            builderQualificationRateResult(null, statisticsTempJos, pieStatisticsVos);
+        } else if (dateType.equals(DateTypeConstants.MONTH)) {
+            processQualificationRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY_MM, DateUtils::parseDateToStr);
+        } else if (dateType.equals(DateTypeConstants.QUARTER)) {
+            processQualificationRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY_QQ, (type, date) -> {
+                return DateUtils.formatQuarterDate(date);
+            });
+        } else {
+            processQualificationRateResult(statisticsTempJos, pieStatisticsVos, DateUtils.YYYY, DateUtils::parseDateToStr);
+        }
+        return pieStatisticsVos;
+    }
+
+    private void processQualificationRateResult(List<StatisticsTempJo<Long>> statisticsTempJos,
+                                                List<PieStatisticsVo<Long>> pieStatisticsVos,
+                                                String dateType,
+                                                BiFunction<String, Date, String> formatter) {
+        Map<String, List<StatisticsTempJo<Long>>> dateMap = new HashMap<>();
+        for (StatisticsTempJo<Long> statisticsTempJo : statisticsTempJos) {
+            String date = formatter.apply(dateType, statisticsTempJo.getDate());
+            if (!dateMap.containsKey(date)) {
+                ArrayList<StatisticsTempJo<Long>> value = new ArrayList<>();
+                value.add(statisticsTempJo);
+                dateMap.put(date, value);
+            } else {
+                dateMap.get(date).add(statisticsTempJo);
+            }
+        }
+        for (Map.Entry<String, List<StatisticsTempJo<Long>>> entry : dateMap.entrySet()) {
+            builderQualificationRateResult(entry.getKey(), entry.getValue(), pieStatisticsVos);
+        }
+    }
+
+    private void builderQualificationRateResult(String profix,
+                                                List<StatisticsTempJo<Long>> statisticsTempJos,
+                                                List<PieStatisticsVo<Long>> pieStatisticsVos) {
+        Long totalValue = 0L;
+        Long qualifiedValue = 0L;
+        for (StatisticsTempJo<Long> statisticsTempJo : statisticsTempJos) {
+            totalValue++;
+            qualifiedValue += statisticsTempJo.getValue2();
+        }
+        String noQualifiedName = "未通过";
+        String qualifiedName = "通过";
+        if (StringUtils.isNotEmpty(profix)) {
+            noQualifiedName = profix + "-未通过";
+            qualifiedName = profix + "-通过";
+        }
+        PieStatisticsVo<Long> noQualifiedVo = new PieStatisticsVo<>();
+        noQualifiedVo.setName(noQualifiedName);
+        noQualifiedVo.setValue(totalValue - qualifiedValue);
+        pieStatisticsVos.add(noQualifiedVo);
+        PieStatisticsVo<Long> qualifiedVo = new PieStatisticsVo<>();
+        qualifiedVo.setName(qualifiedName);
+        qualifiedVo.setValue(qualifiedValue);
+        pieStatisticsVos.add(qualifiedVo);
     }
 }

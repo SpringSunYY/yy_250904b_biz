@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.statistics.domain.dto.StatisticsDto;
 import com.ruoyi.statistics.service.IBizStatisticsService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,7 +32,7 @@ public class BizStatisticsController extends BaseController {
      * @return
      */
     @PreAuthorize("@ss.hasPermi('contractor:statistics')")
-    @RequestMapping("/trainingRate")
+    @GetMapping("/trainingRate")
     public AjaxResult trainingRate(StatisticsDto statisticsDto) {
         return success(statisticsService.trainingRateStatistics(statisticsDto));
     }
@@ -43,7 +44,7 @@ public class BizStatisticsController extends BaseController {
      * @return
      */
     @PreAuthorize("@ss.hasPermi('contractor:statistics')")
-    @RequestMapping("/toolInventoryRate")
+    @GetMapping("/toolInventoryRate")
     public AjaxResult toolInventoryRate(StatisticsDto statisticsDto) {
         return success(statisticsService.toolInventoryRateStatistics(statisticsDto));
     }
@@ -52,8 +53,17 @@ public class BizStatisticsController extends BaseController {
      * 承包商安全协议签订完成率
      */
     @PreAuthorize("@ss.hasPermi('contractor:statistics')")
-    @RequestMapping("/securityAgreementRate")
+    @GetMapping("/securityAgreementRate")
     public AjaxResult securityAgreementRate(StatisticsDto statisticsDto) {
         return success(statisticsService.securityAgreementRateStatistics(statisticsDto));
+    }
+
+    /**
+     * 承包商资质审查完成率
+     */
+    @PreAuthorize("@ss.hasPermi('contractor:statistics')")
+    @GetMapping("/qualificationRate")
+    public AjaxResult qualificationRate(StatisticsDto statisticsDto) {
+        return success(statisticsService.qualificationRateStatistics(statisticsDto));
     }
 }

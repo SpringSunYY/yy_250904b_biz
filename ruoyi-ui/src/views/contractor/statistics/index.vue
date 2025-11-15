@@ -74,13 +74,15 @@
         </el-col>
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieTotalCharts :chart-title="securityAgreementRateName"
-                            :chart-data="securityAgreementRateDate"/>
+            <PieRoseCharts
+              :chart-data="qualificationRateData"
+              :chart-title="qualificationRateName"/>
           </div>
         </el-col>
         <el-col :span="12">
           <div class="chart chart-wrapper">
-            <PieRoseCharts/>
+            <PieTotalCharts :chart-title="securityAgreementRateName"
+                            :chart-data="securityAgreementRateDate"/>
           </div>
         </el-col>
       </el-row>
@@ -96,7 +98,12 @@ import PieTotalRateCharts from '@/components/Echarts/PieTotalRateCharts.vue'
 import PieLayerRateCharts from "@/components/Echarts/PieLayerRateCharts.vue";
 import PieTotalCharts from "@/components/Echarts/PieTotalCharts.vue";
 import {listChoice} from "@/api/choice/choice";
-import {securityAgreementRate, toolInventoryRateStatistics, trainingRateStatistics} from "@/api/contractor/statistics";
+import {
+  qualificationRate,
+  securityAgreementRate,
+  toolInventoryRateStatistics,
+  trainingRateStatistics
+} from "@/api/contractor/statistics";
 
 const now = new Date()
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -128,6 +135,8 @@ export default {
       toolInventoryRateTotal: 0,
       securityAgreementRateDate: [],
       securityAgreementRateName: "协议完成率",
+      qualificationRateData: [],
+      qualificationRateName: "资质完成率",
       //是否有权限
       hasPerm: false,
       //默认时间为最近六个月,并格式化为yyyy-MM
@@ -225,9 +234,16 @@ export default {
     this.getTrainingRateStatisticsData()
     this.getToolInventoryRateStatisticsData()
     this.getSecurityAgreementRateData()
+    this.getQualificationRateData()
   },
   methods: {
     checkPermi,
+    getQualificationRateData() {
+      this.initQueryParams()
+      qualificationRate(this.queryParams).then(response => {
+        this.qualificationRateData = response.data
+      })
+    },
     getSecurityAgreementRateData() {
       this.initQueryParams()
       securityAgreementRate(this.queryParams).then(response => {
@@ -276,6 +292,7 @@ export default {
       this.getTrainingRateStatisticsData()
       this.getToolInventoryRateStatisticsData()
       this.getSecurityAgreementRateData()
+      this.getQualificationRateData()
     },
     /** 重置按钮操作 */
     resetQuery() {

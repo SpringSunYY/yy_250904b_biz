@@ -38,4 +38,15 @@ public interface IBizStatisticsService {
      * @date: 2025/11/14 20:09
      **/
     List<PieStatisticsVo<Long>> securityAgreementRateStatistics(StatisticsDto statisticsDto);
+
+    /**
+     * 承包商资质审查完成率
+     *
+     * @param statisticsDto
+     * @return List<PieStatisticsVo < Long>>
+     * @author: YY
+     * @method: qualificationRateStatistics
+     * @date: 2025/11/15 16:03
+     **/
+    List<PieStatisticsVo<Long>> qualificationRateStatistics(StatisticsDto statisticsDto);
 }
