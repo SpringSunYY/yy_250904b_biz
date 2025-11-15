@@ -14,27 +14,19 @@ public class RedisCacheConstants {
      */
     public static final int REDIS_TIMEOUT = 5 * 60;
     /**
-     * 设备点检完成率checkRate
+     * trainingRate
      */
-    public static final String STATISTICS_CHECK_RATE = "statistics:check:rate";
+    public static final String STATISTICS_TRAINING_RATE = "statistics:training:rate";
     /**
-     * 设备运行时间runTime
+     * toolInventoryRate
      */
-    public static final String STATISTICS_RUN_TIME = "statistics:run:time";
+    public static final String STATISTICS_TOOL_INVENTORY_RATE = "statistics:tool:inventory:rate";
     /**
-     * 设备润环率lubricateRate
+     * securityAgreementRate
      */
-    public static final String STATISTICS_LUBRICATE_RATE = "statistics:lubricate:rate";
+    public static final String STATISTICS_SECURITY_AGREEMENT_RATE = "statistics:security:agreement:rate";
     /**
-     * 设备隐患整改率defectEliminate
+     * qualificationRate
      */
-    public static final String STATISTICS_DEFECT_ELIMINATE = "statistics:defect:eliminate";
-    /**
-     * 设备泄露率leakageRate
-     */
-    public static final String STATISTICS_LEAKAGE_RATE = "statistics:leakage:rate";
-    /**
-     * 设备缺陷消除率defectEliminateRate
-     */
-    public static final String STATISTICS_DEFECT_ELIMINATE_RATE = "statistics:defect:eliminate:rate";
+    public static final String STATISTICS_QUALIFICATION_RATE = "statistics:qualification:rate";
 }

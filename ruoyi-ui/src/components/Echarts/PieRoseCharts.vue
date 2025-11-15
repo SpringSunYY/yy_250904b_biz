@@ -108,7 +108,15 @@ export default {
      */
     setOptions(data) {
       if (!this.chart) return
-
+      //计算所有value的总数，并且删除value为0的项
+      let pieData = [];
+      const total = data.reduce((acc, item) => {
+        if (Number(item.value) > 0) {
+          acc += Number(item.value)
+          pieData.push(item)
+        }
+        return acc;
+      }, 0);
       const option = {
         title: {
           text: this.chartTitle,
@@ -126,22 +134,19 @@ export default {
           textStyle: {
             color: '#FFF'
           },
-          formatter: '{b} <br/> 值: {c} ({d}%)'
+          formatter: (params) => {
+            return `总计 ${total} <br/>${params.name} <br/> 值: ${params.value} (${params.percent}%)`;
+          }
         },
 
         legend: {
           show: true,
-
           orient: 'horizontal',
-
           type: 'scroll',
-
           left: '5%',
           right: '5%',
           bottom: '5%',
-
           height: 60,
-
           textStyle: {
             color: '#FFF'
           },
@@ -196,7 +201,7 @@ export default {
             itemStyle: {
               borderRadius: 4
             },
-            data: data, // 使用传入的数据
+            data: pieData, // 使用传入的数据
             label: {
               normal: {
                 formatter: params => {

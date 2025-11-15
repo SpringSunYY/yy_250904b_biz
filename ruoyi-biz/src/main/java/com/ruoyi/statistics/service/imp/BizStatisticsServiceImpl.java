@@ -3,6 +3,7 @@ package com.ruoyi.statistics.service.imp;
 import com.ruoyi.choice.domain.BizContractorChoice;
 import com.ruoyi.choice.mapper.BizContractorChoiceMapper;
 import com.ruoyi.choice.mapper.BizContractorContractMapper;
+import com.ruoyi.common.annotation.CustomCacheable;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.contents.mapper.BizContractorQualifiedMapper;
@@ -25,6 +26,8 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+
+import static com.ruoyi.statistics.constants.RedisCacheConstants.*;
 
 /**
  * 统计
@@ -57,6 +60,11 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
     @Resource
     private BizContractorQualifiedMapper bizContractorQualifiedMapper;
 
+    @CustomCacheable(
+            keyPrefix = STATISTICS_TRAINING_RATE,
+            expireTime = REDIS_TIMEOUT,
+            useQueryParamsAsKey = true
+    )
     @Override
     public List<PieStatisticsVo<Long>> trainingRateStatistics(StatisticsDto statisticsDto) {
         // 首先拿到这个选择的时间段内所有培训计划
@@ -176,6 +184,9 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
         }
     }
 
+    @CustomCacheable(keyPrefix = STATISTICS_TOOL_INVENTORY_RATE,
+            expireTime = REDIS_TIMEOUT,
+            useQueryParamsAsKey = true)
     @Override
     public List<PieStatisticsVo<Long>> toolInventoryRateStatistics(StatisticsDto statisticsDto) {
         //查询到工具
@@ -255,6 +266,9 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
     }
 
 
+    @CustomCacheable(keyPrefix = STATISTICS_SECURITY_AGREEMENT_RATE,
+            expireTime = REDIS_TIMEOUT,
+            useQueryParamsAsKey = true)
     @Override
     public List<PieStatisticsVo<Long>> securityAgreementRateStatistics(StatisticsDto statisticsDto) {
         //查询到选择承包商总数
@@ -354,6 +368,10 @@ public class BizStatisticsServiceImpl implements IBizStatisticsService {
     }
 
 
+    @CustomCacheable(keyPrefix = STATISTICS_QUALIFICATION_RATE,
+            expireTime = REDIS_TIMEOUT,
+            useQueryParamsAsKey = true
+    )
     @Override
     public List<PieStatisticsVo<Long>> qualificationRateStatistics(StatisticsDto statisticsDto) {
         String dateType = statisticsDto.getDateType();
